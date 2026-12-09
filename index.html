@@ -1,22 +1,126 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Harshil Pujara · Product Designer</title>
-<meta name="description" content="Harshil Pujara is a product designer at 3M India in Bengaluru who designs how products behave, then builds them.">
+<meta name="description" content="Harshil Pujara is a product designer at 3M India in Bengaluru who ships for fun: enterprise healthcare, field operations, travel, and side quests built with AI.">
 <meta property="og:title" content="Harshil Pujara · Product Designer">
-<meta property="og:description" content="Harshil Pujara is a product designer at 3M India in Bengaluru who designs how products behave, then builds them.">
+<meta property="og:description" content="Harshil Pujara is a product designer at 3M India in Bengaluru who ships for fun: enterprise healthcare, field operations, travel, and side quests built with AI.">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script>document.documentElement.classList.add('js');</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('pt'))document.documentElement.classList.add('pt-in')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Inter:wght@400;500;600&family=Averia+Serif+Libre:ital,wght@0,300;0,400;1,400&display=swap">
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const stage = document.querySelector('.hero .stage'), sky = document.querySelector('.hsky'), hint = document.querySelector('.hhint');
+  if (!stage || !sky || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches, SRC = [...new Set([...sky.querySelectorAll('.puff img')].map(i => i.src))];
+  const P = [...sky.querySelectorAll('.puff')].map(el => { const dur = parseFloat(el.style.getPropertyValue('--dur')) || 200, del = -parseFloat(el.style.getPropertyValue('--del')) || 0; return { el, dur, prog: (del % dur) / dur, x: null, y: null, vx: null, spawned: false }; });
+  let W = innerWidth, H = innerHeight, last = performance.now(), drag = null, used = false;
+  addEventListener('resize', () => { W = innerWidth; H = innerHeight; });
+  const base = p => (W + p.el.offsetWidth) / p.dur;
+  const used1 = () => { if (!used && hint) { used = true; hint.classList.add('gone'); } };
+  const place = p => { p.el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`; };
+  P.forEach(p => { p.el.style.animation = 'none'; p.el.style.top = '0'; const w = p.el.offsetWidth || W * .3; p.x = p.prog * (W + w) - w; p.y = parseFloat(p.el.style.getPropertyValue('--top')) / 100 * H; p.vx = base(p); place(p); });
+  const tick = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    for (let i = P.length - 1; i >= 0; i--) {
+      const p = P[i]; if (p === drag) continue;
+      const b = base(p); p.vx += (b - p.vx) * Math.min(1, dt * 1.6); p.x += p.vx * dt;
+      const w = p.el.offsetWidth;
+      if (p.x > W + 30) { if (p.spawned) { p.el.remove(); P.splice(i, 1); continue; } p.x = -w - 20; }
+      if (p.x < -w - 60) p.x = W + 20;
+      place(p);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  /* drag: pick a cloud up, throw it, it glides and settles back into the drift */
+  if (fine) sky.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.puff'); if (!el) return; const p = P.find(q => q.el === el); if (!p) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId); drag = p; el.classList.add('held'); used1();
+    const ox = e.clientX - p.x, oy = e.clientY - p.y; let lx = e.clientX, lt = performance.now(), v = 0;
+    const mv = ev => { p.x = ev.clientX - ox; p.y = Math.max(-40, Math.min(H * .8, ev.clientY - oy)); const t = performance.now(); v = v * .6 + ((ev.clientX - lx) / Math.max(1, t - lt) * 1000) * .4; lx = ev.clientX; lt = t; place(p); };
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.classList.remove('held'); p.vx = Math.max(-700, Math.min(700, v)); drag = null; };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+  /* click the open sky: a new cloud puffs into being there and drifts off with the rest */
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a, button, input, h1, .hname, .intro p, .hmeta .co, .puff, .hflip')) return;
+    if (document.querySelector('.hero.morph')) return;
+    used1();
+    const el = document.createElement('span'); el.className = 'puff born'; const w = Math.round(W * (W < 760 ? .34 : .14) * (.8 + Math.random() * .5));
+    el.style.width = w + 'px'; el.style.setProperty('--d', (4 + Math.random() * 10).toFixed(1));
+    const im = new Image(); im.src = SRC[(Math.random() * SRC.length) | 0]; im.alt = ''; im.decoding = 'async'; el.append(im);
+    sky.insertBefore(el, sky.querySelector('.cloudbank'));
+    const h = w * .45, p = { el, dur: 120 + Math.random() * 60, x: e.clientX - w / 2, y: e.clientY - stage.getBoundingClientRect().top - h * .6, vx: 0, spawned: true };
+    P.push(p); place(p);
+    el.querySelector('img').animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    const born = P.filter(q => q.spawned); if (born.length > 6) { const o = born[0]; o.el.animate([{ opacity: .92 }, { opacity: 0 }], { duration: 500 }).onfinish = () => { o.el.remove(); const k = P.indexOf(o); if (k >= 0) P.splice(k, 1); }; }
+  });
+});
+</script>
+<script>
+/* the scene change, as it was: scroll and the sky snaps into 22px blocks. Most drop away; a few strays fly in and
+   coagulate where the headline was, where the mark forms and carries itself into "Here's [mark] what I shipped". */
+addEventListener('DOMContentLoaded', () => {
+  const hero = document.getElementById('hero'), cv = document.querySelector('.hpx'), sky = document.querySelector('.hsky'), la = document.getElementById('layerA');
+  if (!hero || !cv || !sky || !la) return;
+  const g = cv.getContext('2d'), S = 22, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const inOut = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const off = document.createElement('canvas'), og = off.getContext('2d', { willReadFrequently: true });
+  const bankEl = sky.querySelector('.cloudbank'), bankImg = new Image();
+  if (bankEl) { const u = (bankEl.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1]; if (u) bankImg.src = u; }
+  let W = 0, H = 0, bc = 0, br = 0, C = null, ST = null, col = null, morph = false, last = -1;
+  const size = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bc = Math.ceil(W / S); br = Math.ceil(H / S); C = new Float32Array(bc * br); ST = new Uint8Array(bc * br);
+    for (let k = 0; k < C.length; k++) { const stray = Math.random() < .035; C[k] = stray ? .2 + Math.random() * .1 : .02 + Math.random() * .15; ST[k] = stray ? 1 : 0; }
+    col = null; last = -1;
+  };
+  /* one pixel per block: the sky as it looks right now, clouds and all */
+  const snapshot = () => {
+    off.width = bc; off.height = br; og.setTransform(1 / S, 0, 0, 1 / S, 0, 0);
+    const gr = og.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#9DD3F1'); gr.addColorStop(.4, '#BFE2F6'); gr.addColorStop(.78, '#E5F2FB'); gr.addColorStop(1, '#F9FBFD');
+    og.fillStyle = gr; og.fillRect(0, 0, W, H);
+    const sr = sky.getBoundingClientRect();
+    if (bankEl && bankImg.complete && bankImg.naturalWidth) {
+      const r = bankEl.getBoundingClientRect(), tw = r.height * bankImg.naturalWidth / bankImg.naturalHeight, ox = (parseFloat(getComputedStyle(bankEl).backgroundPositionX) || 0) % tw;
+      for (let x = ox - tw; x < r.width; x += tw) og.drawImage(bankImg, r.left - sr.left + x, r.top - sr.top, tw, r.height);
+    }
+    og.globalAlpha = .92; sky.querySelectorAll('.puff img').forEach(im => { if (!im.complete || !im.naturalWidth) return; const r = im.getBoundingClientRect(); og.drawImage(im, r.left - sr.left, r.top - sr.top, r.width, r.height); }); og.globalAlpha = 1;
+    col = og.getImageData(0, 0, bc, br).data;
+  };
+  const draw = m => {
+    g.clearRect(0, 0, W, H); if (!col) return;
+    const r = la.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let j = 0; j < br; j++) for (let i = 0; i < bc; i++) {
+      const k = j * bc + i; if (m > C[k]) continue;
+      let x = i * S, y = j * S;
+      if (ST[k]) { const e = inOut(smooth(.02, C[k], m)); x = Math.round((x + (cx - x) * e * .8) / S) * S; y = Math.round((y + (cy - y) * e * .8) / S) * S; }
+      const q = k * 4; g.fillStyle = `rgb(${col[q]},${col[q + 1]},${col[q + 2]})`; g.fillRect(x, y, S, S);
+    }
+  };
+  const loop = () => {
+    const m = clamp((scrollY - hero.offsetTop - innerHeight * .03) / (innerHeight * 1.4), 0, 1);
+    document.documentElement.style.setProperty('--hm', m.toFixed(3));
+    if (m > 0 && !morph) { snapshot(); morph = true; hero.classList.add('morph'); }
+    else if (m <= 0 && morph) { morph = false; hero.classList.remove('morph'); g.clearRect(0, 0, W, H); last = -1; }
+    if (morph && m !== last) { last = m; draw(m); }
+    requestAnimationFrame(loop);
+  };
+  size(); addEventListener('resize', () => { size(); if (morph) snapshot(); }); requestAnimationFrame(loop);
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<link rel="stylesheet" href="/assets/site.css">
 <style>
-html, body { margin: 0; }
-img { max-width: 100%; }
 /* Layout: a pinned hero. A white strip across the middle holds the italic headline and a short intro; a top band and a bottom band of pixel sky (22px cells, two oranges, solid and 2px-checker steps) slowly evolve like clouds. Scrolling scrubs the sky collapsing into the mark of the new headline before the page moves on. Single light theme by design. */
 :root {
   --paper: #FFFFFF;
@@ -42,6 +146,53 @@ button { font: inherit; color: inherit; }
 
 #sky, #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; display: block; image-rendering: pixelated; }
 #sky { z-index: 1; }
+#sky3 { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; display: block; z-index: 1; }
+.ctrl { display: none !important; }
+@media (min-width: 761px) {
+  .hero .hero-in { top: max(118px, 16vh); justify-items: start; text-align: left; padding-inline: max(60px, calc((100vw - 1264px) / 2 + 16px)); }
+  .hero h1.hl { font-size: clamp(34px, 3.6vw, 54px); line-height: .98; letter-spacing: -.03em; justify-items: start; }
+  .hero h1.hl .layer { justify-content: flex-start; margin-inline: 0; max-width: 11em; column-gap: .22em; }
+  .hero .intro { justify-items: start; margin-top: 22px; gap: 4px; }
+  .hero .intro p { font-size: 17px; line-height: 26px; max-width: 540px; }
+  .hero .intro .l1 { justify-content: flex-start; }
+  .hero .meta { position: absolute; right: max(60px, calc((100vw - 1264px) / 2 + 16px)); bottom: 6px; margin: 0; flex-direction: column; align-items: flex-start; gap: 14px; font-size: 14px; }
+  .hero .meta .sep { display: none; }
+  .hero .meta .grp { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .hero .tryapp { margin-top: 24px; }
+}
+@media (max-width: 760px) {
+  .hero .hero-in { top: 92px; justify-items: start; text-align: left; padding-inline: 24px; }
+  .hero h1.hl { font-size: 32px; line-height: 1; letter-spacing: -.03em; justify-items: start; }
+  .hero h1.hl .layer { justify-content: flex-start; margin-inline: 0; column-gap: .22em; }
+  .hero .intro { justify-items: start; margin-top: 16px; gap: 2px; }
+  .hero .intro p { font-size: 15px; line-height: 22px; }
+  .hero .intro .l1 { justify-content: flex-start; }
+  .hero .meta { margin-top: 14px; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 8px 14px; font-size: 13px; }
+  .hero .meta .sep { display: none; }
+  .hero .meta .grp { flex-direction: row; flex-wrap: wrap; gap: 8px 10px; }
+  .hero .meta .grp .lead { flex-basis: 100%; }
+  .hero .tryapp { margin-top: 18px; }
+}
+.tryapp.cta { background: #fff; }
+.qband-hit { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; cursor: crosshair; display: none; touch-action: pan-y; }
+.q-live .qband-hit { display: block; }
+.q-carry, .q-carry * { cursor: none !important; }
+.qstk { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; }
+.qcur { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 31; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.qcur.on { opacity: 1; }
+.qcur::before { content: ""; position: absolute; left: -74px; top: -63px; width: 148px; height: 126px;
+  --c: #fff; background:
+  linear-gradient(var(--c), var(--c)) 0 0 / 18px 4px no-repeat, linear-gradient(var(--c), var(--c)) 0 0 / 4px 18px no-repeat,
+  linear-gradient(var(--c), var(--c)) 100% 0 / 18px 4px no-repeat, linear-gradient(var(--c), var(--c)) 100% 0 / 4px 18px no-repeat,
+  linear-gradient(var(--c), var(--c)) 0 100% / 18px 4px no-repeat, linear-gradient(var(--c), var(--c)) 0 100% / 4px 18px no-repeat,
+  linear-gradient(var(--c), var(--c)) 100% 100% / 18px 4px no-repeat, linear-gradient(var(--c), var(--c)) 100% 100% / 4px 18px no-repeat;
+  filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); }
+.qcur::after { content: ""; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+.qreset { position: fixed; right: 30px; bottom: 30px; z-index: 32; display: none; height: 36px; padding: 0 14px; background: #141414; color: #fff; border: 0; font: 500 13px/1 var(--f-sans); cursor: pointer; }
+.qreset.on { display: block; }
+.qhint2 { position: fixed; right: max(44px, calc((100vw - 1264px) / 2)); z-index: 3; margin: 0; font: 400 13px/1 var(--f-sans); color: var(--ink-2); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.q-live .qhint2 { opacity: 1; }
+@media (max-width: 760px) { .qhint2 { display: none; } .qreset { right: 18px; bottom: 18px; } }
 #fx { z-index: 3; }
 
 /* ---------- nav ---------- */
@@ -365,7 +516,6 @@ a.q:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .cur.touch { width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(20,20,24,.25); box-shadow: 0 0 0 2.5px rgba(255,255,255,.95), 0 4px 12px rgba(0,0,0,.22); }
 .rip { position: absolute; left: 0; top: 0; z-index: 4; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 2px solid rgba(20,20,24,.55); pointer-events: none; opacity: 0; }
 @media (max-width: 640px) { .cap { top: 5%; } .cap b { font-size: 20px; } }
-:root { --rv-dur: 500ms; --rv-ease: cubic-bezier(.22, 1, .36, 1); --rv-dist: 12px; --rv-blur: 3px; --rv-stagger: 60ms; }
 .js .row .s { opacity: 0; transform: translateY(var(--rv-dist)); filter: blur(var(--rv-blur)); transition: opacity var(--rv-dur) var(--rv-ease), transform var(--rv-dur) var(--rv-ease), filter var(--rv-dur) var(--rv-ease); transition-delay: calc(var(--i, 0) * var(--rv-stagger)); }
 .js .row.in .s { opacity: 1; transform: none; filter: none; }
 .js .pv.row { opacity: 0; transform: translateY(24px) scale(.985); transition: opacity 700ms var(--rv-ease), transform 900ms var(--rv-ease), background-color .6s ease; }
@@ -423,117 +573,327 @@ a.q:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 @media (max-width: 360px) { .intro p { font-size: 15px; line-height: 22px; } .co { width: 30px; height: 30px; } .cos { gap: 5px; } }
 @media (prefers-reduced-motion: reduce) { .js .intro, .js .cos .co { opacity: 1; transform: none; transition: none; } }
 /* gradient CTA: our rectangular button, filled with the yapp gradient on hover */
-.cta.gcta::before, .qgo2.gcta::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(100deg, #6B4CF0 0%, #A957E4 52%, #E85BC9 100%); clip-path: inset(100% 0 0 0); transition: clip-path .4s steps(6); pointer-events: none; }
+.cta.gcta::before, .qgo2.gcta::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(100deg, #FF6A13 0%, #A957E4 52%, #E85BC9 100%); clip-path: inset(100% 0 0 0); transition: clip-path .4s steps(6); pointer-events: none; }
 .gcta > * { position: relative; z-index: 1; }
 a:hover > .qpanel > .gcta::before, .cta.gcta:hover::before, .cta.gcta:focus-visible::before, a:focus-visible > .qpanel > .gcta::before { clip-path: inset(0 0 0 0); }
 a:hover > .qpanel > .gcta .t, .cta.gcta:hover .t, .cta.gcta:focus-visible .t, a:focus-visible > .qpanel > .gcta .t { color: #fff; }
 a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { transform: rotate(45deg); }
 .tryapp.cta .t { gap: 12px; padding-left: 8px; transition: color 200ms ease; }
+
+/* hero CTAs: work + CV on the left; yapp, quietly, on the right */
+.hcta { display: flex; align-items: center; gap: 22px; margin-top: 26px; flex-wrap: wrap; }
+.hcta .cta .a svg { width: 15px; height: 15px; }
+.hcta .cta:hover .a svg, .hcta .cta:focus-visible .a svg { transform: translateY(2px); }
+.hlink { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(0,0,0,.25); text-underline-offset: 5px; transition: text-decoration-color .2s; }
+.hlink svg { width: 12px; height: 12px; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.hlink:hover { text-decoration-color: var(--ink); } .hlink:hover svg { transform: translate(2px, -2px); }
+.js .hcta { opacity: 0; translate: 0 12px; filter: blur(3px); transition: opacity 500ms cubic-bezier(.22, 1, .36, 1) .45s, translate 500ms cubic-bezier(.22, 1, .36, 1) .45s, filter 500ms cubic-bezier(.22, 1, .36, 1) .45s; }
+.js .intro.in .hcta { opacity: 1; translate: none; filter: none; }
+.ynew { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); text-decoration: none; }
+.ynew .ymk { width: 20px; height: 20px; flex: none; border-radius: 5px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); }
+.ynew b { color: var(--ink); font-weight: 500; }
+.ynew > svg:last-child { width: 10px; height: 10px; opacity: .5; transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+.ynew:hover b { text-decoration: underline; text-underline-offset: 4px; } .ynew:hover > svg:last-child { opacity: 1; transform: translate(2px, -2px); }
+@media (max-width: 760px) { .hcta { margin-top: 18px; gap: 18px; } .ynew { flex-basis: 100%; order: 3; } }
+
+/* hero: the site grid instead of a rounded frame */
+.hero .hframe { display: none; }
+.hgrid { position: absolute; inset: 0; z-index: 3; pointer-events: none; --gx: max(0px, calc((100vw - 1352px) / 2)); }
+.hgrid::before, .hgrid::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: #ECECE8; }
+.hgrid::before { left: var(--gx); } .hgrid::after { right: var(--gx); }
+.hgrid .hl { position: absolute; left: 0; right: 0; height: 1px; background: #ECECE8; }
+.hgrid .hl.t { top: 104px; } .hgrid .hl.b { top: calc(var(--band-top, 70vh) - 1px); }
+.hgrid .nd { position: absolute; width: 7px; height: 7px; background: var(--sky-d); }
+.hgrid .n1, .hgrid .n3 { left: calc(var(--gx) - 3px); } .hgrid .n2, .hgrid .n4 { right: calc(var(--gx) - 3px); }
+.hgrid .n1, .hgrid .n2 { top: 101px; } .hgrid .n3, .hgrid .n4 { top: calc(var(--band-top, 70vh) - 4px); }
+.pill .logo canvas { width: 21px; height: 21px; }
+.tile { width: .38em; height: .38em; vertical-align: .02em; }
+@media (max-width: 760px) { .hgrid .hl.t, .hgrid .n1, .hgrid .n2 { top: 76px; } .hgrid .n1, .hgrid .n2 { top: 73px; } }
+
+/* yapp line, with a description */
+.ynew { align-items: flex-start; gap: 10px; max-width: 250px; }
+.ynew .ymk { width: 30px; height: 30px; border-radius: 7px; margin-top: 1px; }
+.ynew .yt { display: grid; gap: 3px; }
+.ynew small { font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+.ynew > svg:last-child { margin-top: 4px; }
+
+
+/* ---------- About: hey there ---------- */
+.about { position: relative; z-index: 5; overflow: clip; background: #fff; color: #141414; height: 280vh; height: 280svh; }
+.abpin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-content: center; overflow: hidden; }
+.abgrid { position: absolute; inset: 0; pointer-events: none; --gx: max(0px, calc((100vw - 1352px) / 2)); }
+.abgrid::before, .abgrid::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: #E6E5E1; }
+.abgrid::before { left: var(--gx); } .abgrid::after { right: var(--gx); }
+.abw { position: relative; display: grid; justify-items: center; text-align: center; }
+.abs { position: absolute; left: max(40px, calc((100vw - 1264px) / 2 + 40px)); top: -84px; margin: 0; font: 500 26px/1 Caveat, cursive; rotate: 9deg; color: #141414; }
+.absel { position: relative; margin: 0; padding: 4px 10px 6px; border: 1.5px solid #141414; font: 500 clamp(22px, 2.2vw, 30px)/1.1 var(--f-sans); letter-spacing: -.02em; }
+.absel i { position: absolute; width: 8px; height: 8px; background: #fff; border: 1.5px solid var(--sky-d); }
+.absel i:nth-of-type(1) { left: -5px; top: -5px; } .absel i:nth-of-type(2) { right: -5px; top: -5px; } .absel i:nth-of-type(3) { left: -5px; bottom: -5px; } .absel i:nth-of-type(4) { right: -5px; bottom: -5px; }
+.abst { margin: 48px 0 0; max-width: 17em; font: 400 clamp(36px, 4.6vw, 68px)/1.1 var(--f-display); letter-spacing: -.03em; text-wrap: balance; }
+.abst .abme { display: inline-block; width: 1.12em; height: .86em; vertical-align: -.1em; margin: 0 .06em; border: 1.5px solid #141414; background: #fff; transition: translate .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s cubic-bezier(.2,.8,.2,1); }
+.abst .abme img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 56% 22%; }
+.abst .abme:hover { translate: -4px -4px; box-shadow: 4px 4px 0 #FF7A00; }
+.abst .px[data-ico="cup"] { width: .9em; height: .9em; vertical-align: -.12em; }
+.abst .px { display: inline-block; width: .74em; height: .74em; vertical-align: -.08em; margin: 0 .04em; image-rendering: pixelated; }
+.abtags { list-style: none; margin: 56px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 980px; }
+.abtags li { display: inline-flex; align-items: stretch; gap: 6px; }
+.abtags li span { display: flex; align-items: center; padding: 0 16px; height: 54px; font: 500 clamp(20px, 2vw, 28px)/1 var(--f-sans); letter-spacing: -.03em; }
+.abtags li .px { width: 54px; height: 54px; padding: 11px; image-rendering: pixelated; }
+.tg1 span, .tg1 .px { background: #FF7A00; color: #141414; }
+.tg2 span, .tg2 .px { background: #FF6A13; color: #fff; }
+.tg3 span, .tg3 .px { background: #141414; color: #fff; }
+.about .abcta { margin-top: 56px; justify-content: center; }
+.js .about .hcta { opacity: 1; translate: none; filter: none; }
+.mcur { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; display: inline-flex; align-items: flex-start; opacity: 0; transition: opacity .3s; }
+.mcur.on { opacity: 1; }
+.mcur svg { width: 18px; height: 18px; fill: var(--c); stroke: #fff; stroke-width: 1.2; }
+.mcur b { margin: 14px 0 0 -2px; padding: 3px 8px 4px; border-radius: 999px; background: var(--c); color: #fff; font: 500 12px/1 var(--f-sans); }
+.mcur.them { --c: #FF7A00; } .mcur.you { --c: #141414; }
+@media (max-width: 760px) {
+  .about { height: 260vh; height: 260svh; }
+  .abs { left: 24px; top: -60px; font-size: 22px; }
+  .abst { margin-top: 36px; font-size: 34px; padding: 0 8px; }
+  .abtags { margin-top: 40px; gap: 8px; } .abtags li span { height: 44px; padding: 0 12px; font-size: 19px; } .abtags li .px { width: 44px; height: 44px; padding: 9px; }
+  .about .abcta { margin-top: 40px; flex-direction: column; gap: 18px; }
+}
+
+/* ---------- hero hierarchy: headline, one intro, two actions. Everything else sits quietly on the grid line ---------- */
+.hero .intro .l2 { color: var(--ink-2); }
+.hmeta { position: absolute; z-index: 4; left: max(60px, calc((100vw - 1264px) / 2 + 16px)); right: max(60px, calc((100vw - 1264px) / 2 + 16px)); top: calc(var(--band-top, 70vh) - 74px);
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 14.5px; color: var(--ink-2); }
+.hmeta .lead { color: var(--ink-2); }
+.hyapp { position: absolute; z-index: 4; right: max(60px, calc((100vw - 1264px) / 2 + 16px)); top: calc(max(118px, 16vh) + 10px); }
+.js .hyapp { opacity: 0; transition: opacity .6s ease .5s; }
+.js .stage:has(.intro.in) .hyapp { opacity: clamp(0, calc(1 - var(--hm, 0) * 6), 1); transition-delay: 0s; }
+.hm-l, .hm-r { display: flex; align-items: center; gap: 14px; }
+.hmeta .cos { gap: 6px; } .hmeta .co { width: 34px; height: 34px; }
+.hmeta .loc { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); white-space: nowrap; }
+.hmeta .loc i { width: 7px; height: 7px; background: var(--sky-d); box-shadow: 0 0 0 3px var(--sky-l); }
+.js .hmeta { opacity: 0; transition: opacity .6s ease .35s; }
+.js .stage:has(.intro.in) .hmeta { opacity: clamp(0, calc(1 - var(--hm, 0) * 6), 1); transition-delay: 0s; }
+.js .stage:has(.intro.in) .hmeta .cos .co { opacity: 1; transform: none; }
+/* yapp: the same rectangle + arrow block as every other button, smaller, with its own gradient on hover */
+.ycta { height: 46px; }
+.ycta .t { gap: 10px; padding: 0 14px 0 6px; font-size: 13.5px; }
+.ycta .ymk { width: 32px; height: 32px; border-radius: 7px; flex: none; }
+.ycta .yl { display: grid; line-height: 1.15; }
+.ycta .yl b { font-weight: 600; } .ycta .yl small { font-size: 12px; color: var(--ink-3); font-weight: 400; transition: color .2s; }
+.ycta .a { width: 46px; height: auto; }
+.ycta:hover .yl small, .ycta:focus-visible .yl small { color: rgba(255,255,255,.8); }
+
+/* ---------- Selected work rises into the space under the new headline ---------- */
+.work { margin-top: -38vh; margin-top: -38svh; }
+@media (max-width: 760px) {
+  .hmeta { left: 24px; right: 24px; top: calc(var(--band-top, 70vh) - 128px); flex-direction: column; align-items: flex-start; gap: 12px; }
+  .hm-l { flex-wrap: wrap; gap: 8px 10px; } .hm-l .lead { flex-basis: 100%; }
+  .hm-r { gap: 12px; } .hyapp { display: none; }
+  .work { margin-top: -30vh; margin-top: -30svh; }
+}
+
+.intro .nm { position: relative; z-index: 0; font-family: var(--f-display); font-style: italic; font-size: 1.22em; letter-spacing: -.015em; padding: 0 .08em; white-space: nowrap; }
+.intro .nm::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: .1em; height: .42em; background-color: var(--sky-l); background-image: repeating-conic-gradient(var(--sky-d) 0 25%, var(--sky-l) 0 50%); background-size: 4px 4px; }
+
+/* ---------- hero: one full screen of sky, no pin ---------- */
+.hpx { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; display: block; }
+.hero.morph .hsky { visibility: hidden; }
+/* the sky is touchable: clouds can be grabbed, the open sky takes clicks; text and buttons still work */
+.hero .hero-in, .hero .hmeta { pointer-events: none; }
+.hero .hero-in a, .hero .hero-in button, .hero .hmeta .co, .hero .hmeta a { pointer-events: auto; }
+.hero .hero-in a, .hero .hero-in button { cursor: pointer; }
+.hsky .puff { pointer-events: auto; cursor: grab; }
+.hsky .puff.held { cursor: grabbing; filter: drop-shadow(0 18px 24px rgba(40,60,90,.18)); }
+.hsky .puff.born { min-width: 0; opacity: .92; }
+.hsky .puff img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.hsky .cloudbank { pointer-events: none; }
+.hhint { position: absolute; z-index: 3; left: max(24px, calc((100vw - 1264px) / 2)); bottom: clamp(20px, 4vh, 36px); margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #3F444D; opacity: .85; transition: opacity .6s ease; pointer-events: none; }
+.hhint svg { width: 14px; height: 14px; }
+.hhint .t { display: none; }
+@media (hover: none), (pointer: coarse) { .hhint .f { display: none; } .hhint .t { display: inline; } }
+.hhint.gone { opacity: 0; }
+.hero.morph .hhint { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .hhint { display: none; } }
+/* the headline is one sentence; the name carries the orange */
+html .hero h1.hl { font-size: clamp(32px, 3.7vw, 56px) !important; }
+.hm-tight .hero .hmeta { opacity: 0 !important; visibility: hidden; }
+.hm-tight .hhint { display: none; }
+.hint-tight .hhint { display: none; }
+html .hero h1.hl .layer { max-width: 14em !important; }
+.hero h1.hl .word.nmw .tx { color: var(--lav); }
+.hero .htile { --t: clamp(76px, 7.4vw, 100px) !important; margin-bottom: clamp(14px, 2.4vh, 26px) !important; }
+@media (max-width: 760px) { html .hero h1.hl { font-size: clamp(28px, 8.2vw, 34px) !important; } }
+/* the mark flips to show the face behind it */
+.hflip { position: relative; border: 0; background: none; padding: 0; cursor: pointer; perspective: 700px; display: inline-block; -webkit-tap-highlight-color: transparent; }
+.hflip .hf-in { position: relative; display: block; width: var(--t, 112px); aspect-ratio: 1; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+.hflip.on .hf-in { transform: rotateY(180deg); }
+.hflip .hf-front, .hflip .hf-back { position: absolute; inset: 0; width: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.hflip .hf-back { transform: rotateY(180deg); overflow: hidden; }
+.hflip .hf-back img, .hflip .hf-px { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; image-rendering: pixelated; }
+.hflip .hf-note { position: absolute; left: calc(100% + 10px); top: 8%; font: 500 clamp(20px, 2vw, 26px)/1 "Caveat", cursive; color: var(--ink); white-space: nowrap; opacity: 0; transform: translateX(-6px) rotate(-6deg); transition: opacity .3s ease, transform .5s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.hflip .hf-note::before { content: ""; position: absolute; right: calc(100% + 4px); top: 60%; width: 14px; height: 2px; background: var(--lav); }
+.hflip.on .hf-note { opacity: 1; transform: rotate(-6deg); transition-delay: .25s; }
+.hflip:focus-visible { outline: 2px solid var(--lav); outline-offset: 6px; border-radius: 24px; }
+@media (prefers-reduced-motion: reduce) { .hflip .hf-in { transition: none; } }
+.hero.morph .stage { background: var(--paper); }
+#sky, #sky3 { display: none !important; }
+.hero .stage { background: var(--sky-grad); overflow: hidden; }
+.hsky { position: absolute; inset: 0; z-index: 0; pointer-events: none; --mx: 0; --my: 0; }
+.hsky .puff { position: absolute; left: 0; top: var(--top); width: var(--w); min-width: 220px; opacity: .92; translate: calc(var(--mx) * var(--d) * -2px) calc(var(--my) * var(--d) * -1px); animation: puffDrift var(--dur) linear var(--del) infinite; will-change: transform; }
+.hsky .puff img { display: block; width: 100%; height: auto; }
+@keyframes puffDrift { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+.hsky .cloudbank { opacity: .95; translate: calc(var(--mx) * -6px) 0; }
+.hero .hero-in, .hero .hmeta { z-index: 3; }
+@media (max-width: 760px) { .hsky .puff { min-width: 180px; } .hsky .puff:nth-child(n+4) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hsky .puff { animation: none; transform: translateX(calc(var(--top) * 2)); } }
+/* ---------- home: heads that point to their full page ---------- */
+.whd-r { display: grid; gap: 14px; justify-items: start; margin-bottom: 8px; }
+.whd-r p { margin: 0; max-width: 30ch; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.quests .whd-r p { color: rgba(242,242,240,.6); } .quests .hlink { color: #F2F2F0; text-decoration-color: rgba(242,242,240,.3); }
+.tm-side { display: grid; gap: 14px; justify-items: start; margin-bottom: 8px; } .tm-side p { margin: 0; max-width: 30ch; color: var(--ink-2); }
+/* ---------- about: the grid, back. Same rules as the hero: a line under the nav, one above the fold, nodes where they cross ---------- */
+.about { background-color: var(--paper); }
+.about .abgrid { z-index: 0; --ag: 1; --gt: 104px; --gb: 64px; --gc: 44px; }
+.about .abgrid::before, .about .abgrid::after { background: var(--grid); transform: scaleY(var(--ag)); transform-origin: 50% 0; }
+.ag-hl { position: absolute; left: 0; right: 0; height: 1px; background: var(--grid); transform: scaleX(var(--ag)); }
+.ag-hl.t { top: var(--gt); transform-origin: 0 0; } .ag-hl.b { bottom: var(--gb); transform-origin: 100% 0; }
+.abgrid .nd { opacity: var(--ag); transform: scale(var(--ag)); }
+.abgrid .a1, .abgrid .a3 { left: calc(var(--gx) - 3px); } .abgrid .a2, .abgrid .a4 { right: calc(var(--gx) - 3px); }
+.abgrid .a1, .abgrid .a2 { top: calc(var(--gt) - 3px); } .abgrid .a3, .abgrid .a4 { bottom: calc(var(--gb) - 4px); }
+.ag-paper { position: absolute; left: calc(var(--gx) + 1px); right: calc(var(--gx) + 1px); top: calc(var(--gt) + 1px); bottom: var(--gb); background-image: linear-gradient(#EFE8DC 1px, transparent 1px), linear-gradient(90deg, #EFE8DC 1px, transparent 1px); background-size: var(--gc) var(--gc); background-position: -1px -1px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); opacity: var(--ag); }
+.ag-cell { position: absolute; left: 0; top: 0; width: calc(var(--gc) - 1px); height: calc(var(--gc) - 1px); background: #FFF1DF; box-shadow: inset 0 0 0 1px #FFC999; opacity: 0; transition: translate .14s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+.ag-cell.on { opacity: 1; }
+.about .abw { z-index: 1; }
+.about .abs { left: calc(50% + 92px); top: -40px; display: flex; align-items: flex-start; gap: 2px; rotate: 6deg; font-size: 28px; }
+.about .abs svg { width: 46px; height: 30px; margin-top: 10px; }
+.about { --gt: 104px; --gb: 64px; }
+.about .abpin { box-sizing: border-box; padding: calc(var(--gt) + clamp(20px, 4vh, 48px)) 0 calc(var(--gb) + clamp(16px, 3vh, 36px)); }
+.about .abst { font-size: clamp(30px, min(4.6vw, 6.6vh), 68px); margin-top: clamp(20px, 4vh, 48px); }
+.about .abtags { margin-top: clamp(22px, 4.6vh, 56px); } .about .abcta { margin-top: clamp(22px, 4.6vh, 56px); }
+.about .abtags li span { height: clamp(40px, 5.6vh, 54px); font-size: clamp(18px, min(2vw, 3vh), 28px); } .about .abtags li .px { width: clamp(40px, 5.6vh, 54px); height: clamp(40px, 5.6vh, 54px); }
+@media (max-width: 760px) {
+  .about { --gt: 76px; --gb: 40px; }
+  .about .abst { font-size: clamp(26px, min(8.4vw, 4.6vh), 34px); }
+  .about .abgrid { --gt: 76px; --gb: 40px; --gc: 32px; }
+  .about .abs { left: calc(50% + 62px); top: -44px; font-size: 22px; } .about .abs svg { width: 34px; height: 22px; margin-top: 8px; }
+}
 </style>
+<link rel="stylesheet" href="/assets/scrapbit.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="/assets/soft.css">
 </head>
 <body>
+<canvas id="sky3" aria-hidden="true"></canvas>
 <canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 
+<a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <nav class="pill" aria-label="Main">
-    <a class="logo" href="#top" aria-label="Harshil Pujara, home"><canvas id="logoCv" width="13" height="11"></canvas></a>
-    <a class="l" href="#work">Work</a>
-    <a class="l" href="#about">About</a>
-    <a class="l hide-sm" href="#quests">Builds</a>
-    <a class="l hide-sm" href="#work">Instagram</a>
+    <a class="logo" href="#hero" aria-label="Harshil Pujara, home"><canvas id="logoCv" width="7" height="7"></canvas></a>
+    <a class="l" href="/work">Work</a>
+    <a class="l" href="/playground">Play</a>
+    <a class="l" href="/about">About</a>
+    <a class="l" href="/notes">Notes</a>
     <span class="ask-w">
       <button type="button" class="ask" id="ask" aria-expanded="false" aria-controls="askPop"><svg class="st" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 9.6 6.4 16 8 9.6 9.6 8 16 6.4 9.6 0 8 6.4 6.4Z"/></svg><span>Ask<span class="hide-xs"> HarshiLLM</span></span></button>
       <span class="ask-pop" id="askPop" role="status"><b>HarshiLLM is in training.</b> Soon you can ask it anything about my work. Until then, book a call.</span>
     </span>
   </nav>
-  <a class="call" href="https://cal.com/harshilpujara/30min" target="_blank" rel="noopener" aria-label="Book a call"><span class="t">Book a call</span><span class="c"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
+  <a class="call" href="https://cal.com/harshilpujara/30min" target="_blank" rel="noopener" aria-label="Book a call (opens cal.com in a new tab)"><span class="t">Book a call</span><span class="c"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
 </header>
 
-<main id="top">
-  <section class="hero" id="hero">
+<main id="main">
+  <section class="hero" id="hero" data-section="hero" aria-label="Intro">
     <div class="stage">
-      <div class="hframe" aria-hidden="true"></div>
-      <div class="hero-in">
-        <h1 class="hl" aria-label="Product Designer who ships">
-          <span class="layer" id="layerA" aria-hidden="true">
-            <span class="word" data-side="l"><span class="mk"></span><span class="tx">Designing</span></span>
-            <span class="word" data-side="r"><span class="mk"></span><span class="tx">how</span></span>
-            <span class="br"></span>
-            <span class="word" data-side="l"><span class="mk"></span><span class="tx">products</span></span>
-            <span class="word" data-side="r"><span class="mk"></span><span class="tx">behave</span></span>
-          </span>
-          <span class="layer" id="layerB" aria-hidden="true">
-            <span class="word" data-side="l"><span class="mk"></span><span class="tx">Product</span></span>
-            <span class="word" id="tileWord"><span class="tile" id="tile"><canvas id="tileCv"></canvas></span></span>
-            <span class="word" data-side="r"><span class="mk"></span><span class="tx">Designer</span></span>
-            <span class="br"></span>
-            <span class="word" data-side="l"><span class="mk"></span><span class="tx">who</span></span>
-            <span class="word" data-side="r"><span class="mk"></span><span class="tx">ships</span></span>
-          </span>
-        </h1>
-        <div class="intro" id="intro">
-          <p class="l1">I'm Harshil, a Product Designer at <button type="button" class="co now" data-name="3M India" aria-label="3M India"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.903 5.954L17.17 13.03l-1.739-7.076h-5.099v2.613C9.72 6.28 7.56 5.706 5.558 5.674 3.12 5.641.563 6.701.469 9.936h3.373c0-.977.747-1.536 1.588-1.523 1.032-.008 1.508.434 1.533 1.124-.036.597-.387 1.014-1.525 1.014H4.303V12.9h1.03c.584 0 1.399.319 1.431 1.155.04.995-.652 1.435-1.501 1.443-1.517-.053-1.763-1.225-1.763-2.23H0c.015.677-.151 5.091 5.337 5.059 2.629.025 4.464-1.085 5.003-2.613v2.342h3.455v-7.632l1.867 7.634h3.018l1.875-7.626v7.634H24V5.954h-5.097zm-8.561 7.06c-.429-.893-1.034-1.284-1.376-1.407.714-.319 1.09-.751 1.376-1.614v3.021z"/></svg></button></p>
-          <p class="l2">I make complicated products feel obvious, then build them myself.</p>
-          <div class="meta">
-            <span class="loc"><i></i>Based in BLR</span>
-            <span class="sep"></span>
-            <span class="grp"><span class="lead">Previously worked with</span>
-            <span class="cos">
+      <div class="hsky" aria-hidden="true"><span class="puff" style="--top:8%;--w:34vw;--dur:230s;--del:-40s;--d:6"><img src="/assets/soft-puff-1.png" alt="" decoding="async"></span><span class="puff" style="--top:54%;--w:46vw;--dur:300s;--del:-190s;--d:14"><img src="/assets/soft-puff-3.png" alt="" decoding="async"></span><span class="puff" style="--top:30%;--w:24vw;--dur:180s;--del:-120s;--d:4"><img src="/assets/soft-puff-2.png" alt="" decoding="async"></span><span class="puff" style="--top:70%;--w:30vw;--dur:260s;--del:-60s;--d:10"><img src="/assets/soft-puff-1.png" alt="" decoding="async"></span><span class="puff" style="--top:16%;--w:20vw;--dur:200s;--del:-150s;--d:8"><img src="/assets/soft-puff-2.png" alt="" decoding="async"></span><div class="cloudbank" aria-hidden="true" data-ar="3.9130" style="background-image:url(/assets/soft-bank-1.png);--cb:30vh"></div></div>
+      <canvas class="hpx" aria-hidden="true"></canvas>
+      <p class="hhint" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M8 1.5 6 3.5M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2"/></svg><span class="f">Drag a cloud around. Click the sky to make one.</span><span class="t">Tap the sky to make a cloud.</span></p>
+      <div class="hgrid" aria-hidden="true"><i class="hl t"></i><i class="hl b"></i><i class="nd n1"></i><i class="nd n2"></i><i class="nd n3"></i><i class="nd n4"></i><i class="bc l"></i><i class="bc r"></i></div>
+      <div class="hmeta">
+        <div class="hm-l"><span class="lead">Previously worked with</span><span class="cos">
               <button type="button" class="co" data-name="Capgemini" aria-label="Capgemini"><i style="--m:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE4AAABICAYAAABY88MAAAAH0UlEQVR42u2ce4hUVRzHP/furI/Wcm01E6UoazEpzdwow4rCNHrYA0mQIkINJYksLMwoKqgstBAK/KMooRCyNJRemJGpSfbwCeWrKNAS092ydt2ZudMf8zvOb093Zmd27p25d7YDl5m9O3Pmnu/9/t6/cyG6o05eBwAfAOuB24C+6jMJwOX/0QUQgKHABiCjju3AfPmfBrlXA+go0FqAvQJWCkgDngLwCLAUGGkB6PQ20OrU+7uBvxRomnFp61wb8IoFYKI3AKhZ1gC8aoGUyXN4QFL9/SewGDg7z82oqeEqZkwAdivAvAKgFQLwEDBXgVZT4qtZlgAWAR2y8GSRgHUH4FfAVbXEPr2AFmBzkaJZCoAp9X4JcIZlrWPHMgPa6aKP2hXLvABA00dKzbkDmOijHmLjlwFMUbosKJYVOpLq9fG4iK6+uyOAN60FeSGDlvExNmuApqiKrmPd0XnAb0rvpCsEWD7jsQcYGzXwNGDjJcbMlGkxwxDdVuDmKICnWdYAPA90+ijqKBza6s6qJniaZdeLFcvkCZmicqSVyphbafA0yxqB16qk/MvRewa8OZUCz7VYtq/Kyj8Ih3l22OCZifuLI+tFSPmXy7ypYYFnRPMS4OuYsqyQzmsDLg7SSXaUM3uPpHHizLJC1na/OMluuZll/eXFMbCYQfh5q8tlnQHtNGBVRP2ysMCb3VPwzBeagE01KJrdGYtW4DwfqSuKaU3KCHT2AtBsNbTWJ/YuCrRtvYhp+cCbXIzIOgJcP2BrLwDNsw6/ZOhGhUu3IdR7NQpaWtaU6oZpSSuenVSIdebkohrUaV4esFqBw8Dvqparj5PyvVUaI8cCLS1lus3yvlZKa2lFil9F4W+UhOYxqbC5EkIOBkYB1wA3kCt0/y3Jz4MaE0d9cVeFagGVjkF/AWYCg0oAvAG4F/he5njBjmNtEU3WCGjm/evAEB9g+omfdoEw6yyg3udzfYEFwtAhdkFluMh7KVX0KBsAQ4BZPkBcJ2DuB06IqLYDR4EfgXXAQhXsmzEaaLZTRItrhG3GrWgHblGMQSr760sMvVaJzvMdA8WqxD095Cnfa6oF2sPKqpqOp7SPH5dW7oi2vNP88nQzaiTbYa5/ngXay924JMUE/B5wq+3Lre3hpFEE7Q0LtKeUT+qVOfcRMQ4OwJniAGZibBSMetktLpWxjLcHWDgyzHtO93JkYm5JU3JMUKI0XKxkOiC9bfThIWCQC1wuP+bFPCpYSrYnro+ce1GyOx7BNFabOYYhnU8rY2wYDAsOipdvRHRySGsyFnupC5yrwq64jYxc9wKJJTMSDSxR/wu6AO8AzS65licnpiL6saTA6oURc8TjD0pE/UYjdG2/ilvwfhIYo/KIjeIyhOXImzm3uDEV0bSwaTmwU9iWBh4TPytMtiHhHAdixjgTGh0nuy3JbEcaIQF7mEkKY2xWuOLrGEUbh+GJlDwj8XVCzi0Uy+pVQIp2AbwbI3fEsGmvWE+z9WiU6LtKpMRSQIsLfBtD9+NRle7OCNv6hOSCaKZnhG3bAa6NiX4zErFeFlIvII2VAD5stplYdZFBsr9kQqNcZzCZm05xP1BRwocVUDXGvWmj6ya7Uy2oyYiz7SW53j7yOrFCyVeDyxN2MvOKCGd/jQjul46pOpVI3Mh/N7+FddN2idU+5fsaR3FTRK2rAeUmi213FahqBd2l2U5uQ4lrlwZvjCBwBrRlSkTq5M4fELC2ii8a9LXrPN60fO0PBsWPIqTrDAg7JA3uKoPwtPrc22R38BwN8Nr1DZjpV6Sxa6vN0j9R7Y5Lc7dbVW3TgHaRpJDM4o4KE0YDP9D14Qc9+V0z7zGK7EA3NHygyg03umh0hyWiDvCZDzhT5HNNKjGrU+ppq41LlwNTPjWJdVLdz9udZA+D7IoqgadB09uEzHU9aImSEcuV1jpmqH6PUo7NwJ0+ZCoqw+mKTvmkwuBpz/8hi2kA48S62WrE9Lu1WCJdR/bJOG+JCLdZ+i8p4rhFuhiu9sGh5PSwaUj5NMDyWjH7SD3gfgWa0b0DpafDL7oxf38nfp52WbQkDRP9OA64VBIDgwuorLIqOv2BdwhvX4Oe7ydyvbYJldV1yD5bqdDvm/NrFGj1FmMLESVBgFvNNVXnk+tWTJdpdT2LwSfJPqlmsLrj+vEay4p0Mwx4n5NrsTfzJVTE4aojtLydlvUx0iphO6ipApkJ3cji13e7GrjMWqTuQ362RN/MzH9cshhDq50H0zSeJKLTSWkd3PphUstV1d0PMFSJL1WG+P8hHsJ0KYNW5alf9oaw0cAjwPsS/pzwWUSHAPWNZGCmk+16tOfUotkYQFbar4EoJQZkpI8qqhj77B/tA5wj1moCcKW8H6nqtvYcti4zWZo9AYZOSdGhGeBnso2GDlV+1pxLaU8MTFjKWQM2EHhSLbIc6+35hFzvKH0XqXKoowCxrZdTwFoPAO4j94C9nmahdeikz39JbmNH2T5aFMaFwrB9+D8LqZSA3GbnP2K8pvgYn9gN06zSIC6IBqizm8jEU9mSfFmPDuALsn2+zUFGAt0F9ZUq6yXFkT5GthPUwX9fgR/oeqTItnZtE8A2iGW302QG8FCYUI0xlGxD43iyD0U4n2zPxyCJN82iOyQ4PyzHTgnYd4he7LDWUqd8yFDHv28nKfhd5DSWAAAAAElFTkSuQmCC)"></i></button>
               <button type="button" class="co" data-name="Adani" aria-label="Adani"><i class="wide" style="--m:url(data:image/png;base64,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)"></i></button>
               <button type="button" class="co" data-name="Delta Air Lines" aria-label="Delta Air Lines"><i style="--m:url(data:image/png;base64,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)"></i></button>
               <button type="button" class="co" data-name="IndiGo" aria-label="IndiGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.99 0c-.25 0-.5.096-.691.287a.983.983 0 0 0 0 1.386.975.975 0 0 0 1.382 0 .983.983 0 0 0 0-1.386A.975.975 0 0 0 22.99 0Zm-2.444 1.959c-.25 0-.5.096-.691.287a.983.983 0 0 0 0 1.386.977.977 0 0 0 1.382 0 .981.981 0 0 0-.691-1.673ZM6.384 4.408a.98.98 0 0 0 0 1.959.979.979 0 0 0 0-1.959Zm2.928 0a.979.979 0 0 0 0 1.959.978.978 0 1 0 0-1.959Zm3.42 0a.979.979 0 0 0 0 1.959.98.98 0 0 0 0-1.959Zm2.931 0a.979.979 0 0 0 0 1.959.979.979 0 0 0 0-1.959Zm2.931 0a.978.978 0 1 0-.001 1.961.978.978 0 0 0 .001-1.961Zm-2.931 2.939a.98.98 0 0 0 0 1.958.98.98 0 0 0 0-1.958Zm2.931 0a.98.98 0 0 0 0 1.959.977.977 0 0 0 .976-.979.978.978 0 0 0-.976-.98Zm-5.373 1.959a.97.97 0 0 0-.691.287.979.979 0 0 0 1.382 1.386.981.981 0 0 0-.691-1.673Zm5.373.98a.979.979 0 0 0 0 1.959.979.979 0 0 0 0-1.959Zm-7.327 1.469a.979.979 0 0 0 0 1.959.979.979 0 0 0 0-1.959Zm7.327 1.47a.98.98 0 0 0 0 1.958.978.978 0 0 0 0-1.958Zm-9.282.489a.981.981 0 0 0-.69 1.673.975.975 0 0 0 1.381 0 .981.981 0 0 0-.691-1.673Zm-8.303 2.45a.978.978 0 1 0 .004 1.956.978.978 0 0 0-.004-1.956Zm2.931 0a.978.978 0 1 0 .004 1.956.978.978 0 0 0-.004-1.956Zm2.931 0a.978.978 0 0 0 0 1.958.978.978 0 0 0 0-1.958Zm11.723.489a.98.98 0 0 0 0 1.958.978.978 0 0 0 0-1.958Zm-11.723 2.45a.978.978 0 0 0 0 1.958.978.978 0 0 0 0-1.958Zm0 2.938a.979.979 0 0 0 0 1.959.979.979 0 0 0 0-1.959Z"/></svg></button>
               <button type="button" class="co" data-name="Mars" aria-label="Mars"><i class="wide" style="--m:url(data:image/png;base64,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)"></i></button>
               <button type="button" class="co" data-name="Zero Designs" aria-label="Zero Designs"><svg viewBox="0 0 649.9 649.9" aria-hidden="true"><path d="M241.9,10.9c-39.1,10.3-76,27.9-108.6,51.8,10.9-5.1,22.3-9.3,34-12.4,108.4-28.6,219.4,36,248,144.4s-36,219.4-144.3,248S51.5,406.6,22.9,298.3c-7-26.2-8.6-53.6-4.8-80.5-21.5,61.2-24,127.5-7.3,190.2,45.8,173.5,223.6,276.9,397.1,231.1s276.9-223.6,231.1-397.1S415.4-35,241.9,10.9Z"/><path class="hole" d="M167,283.3c0-44.8,36.4-81.1,81.2-81.1,37.9,0,70.7,26.3,79.1,63.2,12.6-66.1-30.8-129.9-96.9-142.4-66.1-12.6-129.9,30.8-142.4,96.9s30.8,129.9,96.9,142.4c14.9,2.8,30.2,2.9,45.1,0-36.9-8.5-63-41.3-62.9-79.2Z"/></svg></button>
-            </span></span>
-          </div>
-          <a class="tryapp cta gcta" href="https://useyapp.vercel.app" target="_blank" rel="noopener" aria-label="Try my new app, yapp. Opens in a new tab."><span class="t"><svg class="ymk" aria-hidden="true" viewBox="260 220 780 830"><defs><linearGradient id="yp-mark" gradientUnits="userSpaceOnUse" x1="4000" y1="5540" x2="9000" y2="3740"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#d4a8fb"/><stop offset=".72" stop-color="#e46cf7"/><stop offset="1" stop-color="#ff69c8"/></linearGradient></defs><rect x="260" y="220" width="780" height="830" rx="200" fill="#fff"/><g fill="#0a0a0b"><g transform="translate(0,1254) scale(.1,-.1)"><g class="m-tongue"><path fill="url(#yp-mark)" d="M8250 6679 c-63 -15 -310 -75 -548 -132 -418 -100 -434 -105 -467 -137 l-35 -34 73 -76 c176 -179 320 -406 425 -669 119 -298 18 -494 -246 -479 -140 8 -181 37 -259 183 -209 391 -261 472 -376 592 -164 170 -348 273 -490 273 -28 0 -306 -60 -645 -140 -1461 -341 -1317 -305 -1428 -360 -186 -92 -358 -297 -393 -468 -64 -309 162 -631 500 -712 199 -48 486 -47 884 1 265 32 432 8 603 -89 124 -69 188 -133 324 -326 186 -261 257 -348 422 -512 345 -343 618 -468 1026 -468 400 -1 730 140 1049 449 206 200 314 386 384 665 30 118 31 135 31 315 0 355 -92 626 -344 1010 -233 355 -301 557 -304 907 -1 177 -1 177 -30 207 -17 17 -32 31 -35 30 -3 -1 -58 -14 -121 -30z"/></g><g class="m-mouth"><path  d="M8250 7405 c-256 -62 -708 -173 -1005 -245 -662 -160 -931 -226 -1560 -380 -269 -66 -746 -183 -1060 -259 -596 -146 -686 -173 -842 -252 -775 -395 -925 -1434 -296 -2051 238 -233 544 -368 938 -414 115 -13 213 -16 556 -12 444 5 476 3 544 -43 20 -13 104 -109 188 -214 580 -727 1202 -1075 1924 -1075 347 0 655 76 1008 250 1090 537 1493 1738 948 2825 -55 109 -91 171 -201 340 -186 284 -227 408 -227 680 0 191 0 191 32 251 149 280 15 609 -286 698 -107 32 -159 24 -661 -99z m127 -932 c2 -350 69 -553 303 -908 252 -384 344 -655 344 -1010 0 -180 -1 -197 -31 -315 -104 -413 -347 -711 -738 -904 -232 -115 -382 -151 -635 -150 -537 0 -908 241 -1365 889 -141 201 -191 260 -272 325 -213 172 -412 221 -738 181 -757 -92 -1116 -13 -1269 279 -152 288 -31 626 277 780 94 46 131 57 467 136 1741 407 1605 379 1711 348 121 -36 266 -129 359 -231 87 -95 153 -202 335 -543 110 -207 177 -255 350 -255 116 0 165 19 236 87 158 153 122 384 -123 786 -82 135 -154 230 -256 334 -52 52 -71 79 -61 82 11 3 1078 261 1099 265 3 1 6 -79 7 -176z"/></g><g class="m-eye m-eye-l"><path  d="M4889 9256 c-112 -31 -219 -116 -273 -215 -45 -84 -56 -141 -56 -301 -1 -275 -77 -435 -245 -515 -158 -75 -313 -39 -559 128 -147 100 -202 121 -310 115 -284 -16 -444 -343 -285 -588 154 -239 458 -437 778 -506 109 -24 348 -24 461 0 518 111 918 516 1032 1048 28 133 32 410 6 500 -70 250 -314 398 -549 334z"/></g><g class="m-eye m-eye-r"><path  d="M7983 9915 c-184 -40 -313 -177 -374 -396 -33 -119 -96 -272 -137 -330 -153 -218 -405 -178 -531 86 -77 163 -177 230 -341 230 -280 0 -425 -233 -335 -539 166 -570 811 -886 1385 -680 398 143 655 434 815 924 91 280 65 456 -88 597 -115 104 -246 140 -394 108z"/></g></g></g></svg><span>Try my new app, <b>yapp</b></span></span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
+            </span></div>
+        <div class="hm-r"><span class="loc"><i></i>Based in BLR</span></div>
+      </div>
+      
+      <div class="hero-in"><button type="button" class="hflip htile" aria-pressed="false" aria-label="Flip the tile to see Harshil"><span class="hf-in"><span class="gtile hf-front" aria-hidden="true"><canvas data-gt="ast"></canvas></span><span class="gtile hf-back" aria-hidden="true"><img src="/img/desk/portrait.webp" alt="" decoding="async"><canvas class="hf-px"></canvas></span></span><span class="hf-note" aria-hidden="true">hi, it’s me!</span></button>
+        <h1 class="hl" aria-label="Harshil Pujara is a product designer who ships for fun.">
+          <span class="layer" id="layerA" aria-hidden="true">
+            <span class="word nmw" data-side="l"><span class="mk"></span><span class="tx">Harshil</span></span>
+            <span class="word nmw" data-side="r"><span class="mk"></span><span class="tx">Pujara</span></span>
+            <span class="word" data-side="l"><span class="mk"></span><span class="tx">is</span></span>
+            <span class="word" data-side="r"><span class="mk"></span><span class="tx">a</span></span>
+            <span class="br"></span>
+            <span class="word" data-side="l"><span class="mk"></span><span class="tx">product</span></span>
+            <span class="word" data-side="r"><span class="mk"></span><span class="tx">designer</span></span>
+            <span class="word" data-side="l"><span class="mk"></span><span class="tx">who</span></span>
+            <span class="br"></span>
+            <span class="word" data-side="r"><span class="mk"></span><span class="tx">ships</span></span>
+            <span class="word" data-side="l"><span class="mk"></span><span class="tx">for</span></span>
+            <span class="word" data-side="r"><span class="mk"></span><span class="tx">fun.</span></span>
+          </span>
+          <span class="layer" id="layerB" aria-hidden="true">
+            <span class="word" data-side="l"><span class="mk"></span><span class="tx">Here’s</span></span>
+            <span class="word" id="tileWord"><span class="tile" id="tile"><canvas id="tileCv"></canvas></span></span>
+            <span class="word" data-side="r"><span class="mk"></span><span class="tx">what</span></span>
+            <span class="br"></span>
+            <span class="word" data-side="l"><span class="mk"></span><span class="tx">I</span></span>
+            <span class="word" data-side="r"><span class="mk"></span><span class="tx">shipped</span></span>
+          </span>
+        </h1>
+        <div class="intro" id="intro">
+          <p class="l1"><span>Currently a Product Designer at</span> <button type="button" class="co now" data-name="3M India" aria-label="3M India"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.903 5.954L17.17 13.03l-1.739-7.076h-5.099v2.613C9.72 6.28 7.56 5.706 5.558 5.674 3.12 5.641.563 6.701.469 9.936h3.373c0-.977.747-1.536 1.588-1.523 1.032-.008 1.508.434 1.533 1.124-.036.597-.387 1.014-1.525 1.014H4.303V12.9h1.03c.584 0 1.399.319 1.431 1.155.04.995-.652 1.435-1.501 1.443-1.517-.053-1.763-1.225-1.763-2.23H0c.015.677-.151 5.091 5.337 5.059 2.629.025 4.464-1.085 5.003-2.613v2.342h3.455v-7.632l1.867 7.634h3.018l1.875-7.626v7.634H24V5.954h-5.097zm-8.561 7.06c-.429-.893-1.034-1.284-1.376-1.407.714-.319 1.09-.751 1.376-1.614v3.021z"/></svg></button></p>
+          <p class="l2">I make complicated products feel obvious, then build them myself.</p>
+          <div class="hcta"><a class="cta" href="#work"><span class="t">Show me the goods</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4"/></svg></span></a><a class="hlink" href="https://docs.google.com/document/d/1_GEqHeqDQHotzAKCthKNAOUaAJdtCCNA_r8nCL4pNrI/edit?usp=sharing" target="_blank" rel="noopener">Peek at my CV <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="work" id="work" aria-labelledby="workTitle">
+  <section class="work" id="work" data-section="work" aria-labelledby="workTitle">
     <div class="wrap">
-      <header class="whead row"><h2 id="workTitle" class="s" style="--i:0">Selected work</h2><p class="s" style="--i:1">Three products, from enterprise healthcare to field operations and travel.</p><i class="nd bl"></i><i class="nd br"></i></header>
-      <article class="proj" style="--bg:#EEF2F5;--acc:#007F73">
+      <header class="whead row"><h2 id="workTitle" class="s" style="--i:0">Selected work</h2><div class="whd-r s" style="--i:1"><p>Three products, from enterprise healthcare to field operations and travel.</p><a class="hlink" href="/work">All work <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></div><i class="nd bl"></i><i class="nd br"></i></header>
+      <article class="proj" style="--bg:#EEF2F5;--acc:#007F73;--pastel:#BFE6C8">
         <div class="phead row">
-          <div><p class="pk s" style="--i:0"><i></i>Capgemini · Healthcare · 2026</p><h3 class="s" style="--i:1">Helping 1.4M+ doctors carry their professional history</h3></div>
+          <div><h3 class="s" style="--i:1">Helping 1.4M+ doctors carry their professional history</h3></div>
           <div class="pr">
             <dl class="pstats"><div class="s" style="--i:2"><dt>84%</dt><dd>Task success, up from 56%</dd></div><div class="s" style="--i:3"><dt>9%</dt><dd>Drop-off, down from 30%</dd></div></dl>
-            <a class="cta s" style="--i:4" href="https://kaliyugg.framer.website/healthcare" target="_blank" rel="noopener"><span class="t">Read the case study</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
+            <a class="cta s" style="--i:4" href="/work/healthcare"><span class="t">Read the case study</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
           </div>
         </div>
-        <a class="pv row" href="https://kaliyugg.framer.website/healthcare" target="_blank" rel="noopener" data-film="health" aria-label="Credentialing case study. Preview of the real screens: the provider dashboard and the hospital affiliations flow, empty and then with a record added."></a>
+        <a class="pv row" href="/work/healthcare" data-film="health" aria-label="Credentialing case study. Preview of the real screens: the provider dashboard and the hospital affiliations flow, empty and then with a record added."></a>
       </article>
-      <article class="proj" style="--bg:#F6E9E6;--acc:#E52421">
+      <article class="proj" style="--bg:#F6E9E6;--acc:#E52421;--pastel:#FFD8BC">
         <div class="phead row">
-          <div><p class="pk s" style="--i:0"><i></i>Zero Designs · Field operations · 2024</p><h3 class="s" style="--i:1">A field app that keeps up with staff on the move</h3></div>
+          <div><h3 class="s" style="--i:1">A field app that keeps up with staff on the move</h3></div>
           <div class="pr">
             <dl class="pstats"><div class="s" style="--i:2"><dt>1:20</dt><dd>Minutes navigating, down from 3:45</dd></div><div class="s" style="--i:3"><dt>+50%</dt><dd>Task success in testing</dd></div></dl>
-            <a class="cta s" style="--i:4" href="https://kaliyugg.framer.website/staffcare" target="_blank" rel="noopener"><span class="t">Read the case study</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
+            <a class="cta s" style="--i:4" href="/work/staffcare"><span class="t">Read the case study</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
           </div>
         </div>
-        <a class="pv row" href="https://kaliyugg.framer.website/staffcare" target="_blank" rel="noopener" data-film="staff" aria-label="Staffcare case study. Preview of the real screens: the home screen with check-out and quick tasks, and the task map with a route."></a>
+        <a class="pv row" href="/work/staffcare" data-film="staff" aria-label="Staffcare case study. Preview of the real screens: the home screen with check-out and quick tasks, and the task map with a route."></a>
       </article>
-      <article class="proj" style="--bg:#E9EEF7;--acc:#2E6BD6">
+      <article class="proj" style="--bg:#E9EEF7;--acc:#2E6BD6;--pastel:#CFE2FA">
         <div class="phead row">
-          <div><p class="pk s" style="--i:0"><i></i>Adani Digital Labs · Travel · 2023</p><h3 class="s" style="--i:1">One calm timeline for anxious flyers</h3></div>
+          <div><h3 class="s" style="--i:1">One calm timeline for anxious flyers</h3></div>
           <div class="pr">
             <dl class="pstats"><div class="s" style="--i:2"><dt>3.1</dt><dd>Anxiety score, down from 7.2</dd></div><div class="s" style="--i:3"><dt>8s</dt><dd>To find the gate, down from 30s</dd></div></dl>
-            <a class="cta s" style="--i:4" href="https://kaliyugg.framer.website/adani" target="_blank" rel="noopener"><span class="t">Read the case study</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
+            <a class="cta s" style="--i:4" href="/work/adani"><span class="t">Read the case study</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
           </div>
         </div>
-        <a class="pv row" href="https://kaliyugg.framer.website/adani" target="_blank" rel="noopener" data-film="adani" aria-label="Adani One case study. Preview of the real My Journey screen: the flight card, return fares, the travel checklist and the before-you-board timeline."></a>
+        <a class="pv row" href="/work/adani" data-film="adani" aria-label="Adani One case study. Preview of the real My Journey screen: the flight card, return fares, the travel checklist and the before-you-board timeline."></a>
       </article>
     </div>
   </section>
 
   <div class="qbridge" id="qbridge" aria-hidden="true"><canvas class="qpx" id="qpx"></canvas></div>
-  <section class="quests" id="quests" aria-labelledby="questTitle">
+  <section class="quests" id="side-quests" data-section="side-quests" aria-labelledby="questTitle">
     <div class="wrap">
-      <header class="whead row"><h2 id="questTitle" class="s" style="--i:0">AI side quests</h2><p class="s" style="--i:1">Small products I vibe-code with AI, outside the day job.</p><i class="nd bl"></i><i class="nd br"></i></header>
+      <header class="whead row"><h2 id="questTitle" class="s" style="--i:0">AI side quests</h2><div class="whd-r s" style="--i:1"><p>Small products I vibe-code with AI.</p><a class="hlink" href="/work#side-quests">All side quests <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></div><i class="nd bl"></i><i class="nd br"></i></header>
       <div class="qstage" id="qstage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="AI side quests. Drag, swipe or use the arrow keys.">
         <canvas id="qcv" aria-hidden="true"></canvas>
         <a class="qov" id="qov" target="_blank" rel="noopener">
@@ -549,6 +909,20 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
           <div class="qm s" style="--i:0"><video muted loop playsinline preload="none" poster="img/v3/q_yapp.webp" data-src="" aria-hidden="true"></video><img src="img/v3/q_yapp.webp" alt="The yapp landing page: Talk instead of typing." loading="lazy" decoding="async"></div>
           <div class="qb">
             <div class="s" style="--i:1"><h3>yapp</h3><p class="d">Talk instead of typing. Free, open-source voice-to-text for Windows: press Ctrl+Space in any app, talk, and clean text lands at your cursor.</p><div class="qt"><span>Rust</span><span>Open source</span><span>Windows</span></div></div>
+            <span class="qgo s" style="--i:2"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span>
+          </div>
+        </a>
+        <a class="q row" href="https://lnkd.in/p/d8bCFRQR" target="_blank" rel="noopener">
+          <div class="qm s" style="--i:0"><video muted loop playsinline preload="none" poster="img/q/indmoney.webp" data-src="img/q/indmoney.mp4" aria-hidden="true"></video><img src="img/q/indmoney.webp" alt="The redesigned INDmoney mutual funds screen, flagging what went to broker commissions last year." loading="lazy" decoding="async"></div>
+          <div class="qb">
+            <div class="s" style="--i:1"><h3>Rethinking Mutual Fund Switching</h3><p class="d">Redesigning INDmoney’s mutual fund scanner into a seamless experience that helps investors identify regular funds and switch to direct plans.</p><div class="qt"><span>Fintech</span><span>Mutual funds</span></div></div>
+            <span class="qgo s" style="--i:2"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span>
+          </div>
+        </a>
+        <a class="q row" href="https://lnkd.in/p/dzNECYEs" target="_blank" rel="noopener">
+          <div class="qm s" style="--i:0"><video muted loop playsinline preload="none" poster="img/q/fxcopilot.webp" data-src="img/q/fxcopilot.mp4" aria-hidden="true"></video><img src="img/q/fxcopilot.webp" alt="FX Co-Pilot comparing what an invoice is worth at today's rate and if the rupee weakens." loading="lazy" decoding="async"></div>
+          <div class="qb">
+            <div class="s" style="--i:1"><h3>FX Co-Pilot — Smarter Cross-Border Payments</h3><p class="d">A currency intelligence tool that helps freelancers calculate what to charge and track how exchange rate fluctuations and payment delays impact their actual earnings.</p><div class="qt"><span>Fintech</span><span>Freelancers</span></div></div>
             <span class="qgo s" style="--i:2"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span>
           </div>
         </a>
@@ -576,18 +950,144 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
       </div>
     </div>
   </section>
+  <div class="pxedge" aria-hidden="true"><canvas></canvas></div>
 
-  <section class="desk" id="about" aria-labelledby="deskTitle">
-    <div class="dstage" id="dstage">
-      <div class="dcam" id="dcam">
-        <div class="dsurf" aria-hidden="true"></div>
-        <div class="dtext"><p class="dk">Beyond work</p><h2 id="deskTitle">That’s me.</h2><p class="dl">The things that live on my desk. Pick them up, move them around.</p></div>
-      </div>
-      <span class="dhint" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1.5v13M1.5 8h13M8 1.5 6 3.5M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2"/></svg>Drag things around</span>
+  <section class="about" id="about" data-section="about" aria-labelledby="abTitle">
+    <div class="abpin">
+    <div class="abgrid" aria-hidden="true"><span class="ag-paper"><span class="ag-cell"></span></span><i class="ag-hl t"></i><i class="ag-hl b"></i><i class="nd a1"></i><i class="nd a2"></i><i class="nd a3"></i><i class="nd a4"></i></div>
+    <div class="wrap abw">
+      <p class="absel"><span>hey there</span><i></i><i></i><i></i><i></i></p>
+      <h2 id="abTitle" class="abst">I’m Harshil <span class="abme"><img src="img/desk/portrait.webp" alt="Harshil" loading="lazy" decoding="async"></span> a product designer in Bengaluru <canvas class="px" data-ico="cup" aria-hidden="true"></canvas> who makes complicated products feel obvious <canvas class="px" data-ico="wave" aria-hidden="true"></canvas>, then builds them myself <canvas class="px" data-ico="build" aria-hidden="true"></canvas>.</h2>
+      <ul class="abtags" aria-label="What I do">
+        <li class="tg1"><span>Product design</span><canvas class="px" data-ico="grid" aria-hidden="true"></canvas></li>
+        <li class="tg2"><span>Design systems</span><canvas class="px" data-ico="blocks" aria-hidden="true"></canvas></li>
+        <li class="tg3"><span>Building with AI</span><canvas class="px" data-ico="spark" aria-hidden="true"></canvas></li>
+      </ul>
+      <div class="hcta abcta"><a class="cta" href="/about"><span class="t">Read the whole story</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a><a class="hlink" href="https://docs.google.com/document/d/1_GEqHeqDQHotzAKCthKNAOUaAJdtCCNA_r8nCL4pNrI/edit?usp=sharing" target="_blank" rel="noopener">Peek at my CV <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></div>
+    </div>
+    <span class="mcur them" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1.5 14 7.2 8.3 8.6 6 14.5Z"/></svg><b>Harshil</b></span>
+    <span class="mcur you" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1.5 14 7.2 8.3 8.6 6 14.5Z"/></svg><b>You</b></span>
     </div>
   </section>
-</main>
+  <section class="metrics" id="metrics" data-section="metrics" aria-labelledby="metricsTitle">
+    <div class="wrap cols">
+      <div class="mx-panel">
+      <header class="whead row"><h2 id="metricsTitle" class="s" style="--i:0">The receipts</h2></header>
+      <ul class="mx" role="list">
+      <li class="mx-i row"><canvas class="mx-n" data-n="2+" aria-hidden="true"></canvas><p class="mx-l s" style="--i:0"><span class="sr">2+ </span>Years of <b>experience</b></p><i class="nd" aria-hidden="true"></i><i class="nd r" aria-hidden="true"></i></li>
+      <li class="mx-i row"><canvas class="mx-n" data-n="5+" aria-hidden="true"></canvas><p class="mx-l s" style="--i:0"><span class="sr">5+ </span>Projects <b>completed and shipped</b></p><i class="nd" aria-hidden="true"></i><i class="nd r" aria-hidden="true"></i></li>
+      <li class="mx-i row"><canvas class="mx-n" data-n="1.5M+" aria-hidden="true"></canvas><p class="mx-l s" style="--i:0"><span class="sr">1.5M+ </span>Users <b>reached</b> through products I’ve designed</p><i class="nd" aria-hidden="true"></i><i class="nd r" aria-hidden="true"></i></li>
+      </ul>
+      </div>
+    </div>
+  </section>
 
+  <section class="testimonials" id="testimonials" data-section="testimonials" aria-labelledby="tmTitle">
+    <div class="wrap cols">
+      <header class="whead row"><div><h2 id="tmTitle" class="s" style="--i:1">Left in the comments</h2></div><div class="tm-side s" style="--i:2"><p>What the people I’ve designed alongside had to say, in their words.</p><a class="hlink" href="/testimonials">Read them properly <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></div><i class="nd bl"></i><i class="nd br"></i></header>
+      <div class="tm-board" data-reveal>
+        <div class="cloudbank" aria-hidden="true" data-ar="3.0000" style="background-image:url(/assets/soft-bank-3.png);--cb:180px"></div>
+        <article class="tm" style="--x:5%;--y:9%;--c:#FF7A00;--i:0" aria-label="Ty Clarke"><span class="tm-pin" aria-hidden="true">TC</span><div class="tm-card"><p class="tm-hd"><b>Ty Clarke</b><span>Onshore UX Lead, Capgemini</span></p><blockquote class="tm-q">“Harshil led his design team efficiently, onboarding members quickly and managing multiple workflows simultaneously. His leadership consistently delivered problem-focused solutions that showed strong results in usability testing.”</blockquote></div></article>
+        <article class="tm" style="--x:55%;--y:5%;--c:#141414;--i:1" aria-label="India Irby"><span class="tm-pin" aria-hidden="true">II</span><div class="tm-card"><p class="tm-hd"><b>India Irby</b><span>UX Creative Director, Capgemini</span></p><blockquote class="tm-q">“Harshil demonstrated exceptional ability to identify core user pain points and translate them into actionable design solutions. His user-centric approach consistently elevated our product discussions, bringing fresh perspectives.”</blockquote></div></article>
+        <article class="tm" style="--x:27%;--y:49%;--c:#3A4A6B;--i:2" aria-label="Raina Raval"><span class="tm-pin" aria-hidden="true">RR</span><div class="tm-card"><p class="tm-hd"><b>Raina Raval</b><span>UX Designer, Capgemini</span></p><blockquote class="tm-q">“I’ve had the pleasure of working with Harshil, he’s truly one of the most well-rounded designers I’ve collaborated with. His strong UI sense, deep understanding of design strategy, and ability to stay ahead of trends make him stand out.”</blockquote></div></article>
+        <figure class="tm-note" style="--x:76%;--y:57%" aria-label="Sticky note from a client">he’s crazy f*ing good<small>— client</small></figure>
+        <p class="tm-hint" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M8 1.5 6 3.5M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2"/></svg>Drag the comments around</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="brainfarts" id="brainfarts" data-section="brainfarts" aria-labelledby="bfTitle">
+    <div class="wrap cols"><div class="rl" data-rl="section" data-tune='{"base": 1320, "baseH": 860, "to": {"radius": 1150, "perspective": 760, "scale": 2.05}, "drift": 3.2}' tabindex="0" role="region" aria-roledescription="carousel" aria-label="Creative brainfarts. Drag, swipe or use the arrow keys to turn the ring.">
+      <script type="application/json" class="rl-data">[{"t": "Polyman", "m": "Blender, 2023", "img": "/img/play/m/polyman.webp", "href": "/playground#polyman", "tape": "#FBE59A"}, {"t": "Nintendo Switch (Glass)", "m": "Blender, 2022", "img": "/img/play/m/switch.webp", "href": "/playground#switch", "tape": "#BFE6C8"}, {"t": "Battle of Titans", "m": "Blender, 2023", "img": "/img/play/m/titans.webp", "href": "/playground#battle-of-titans", "tape": "#CFE2FA"}, {"t": "Flower Power", "m": "C-type hand print, 2024", "img": "/img/play/m/flower.webp", "href": "/playground#flower-power", "tape": "#FFD8BC"}, {"t": "Asterisk, turning", "m": "Code, 2026", "live": "asterisk", "href": "/playground#toy-asterisk", "tape": "#CFE2FA"}, {"t": "ecstacy", "m": "Photoshop exploration, 2022", "img": "/img/play/m/ecstacy.webp", "href": "/playground#ecstacy", "tape": "#FBE59A"}, {"t": "Expo Shell", "m": "Blender, 2023", "img": "/img/play/m/shell.webp", "href": "/playground#expo-shell", "tape": "#BFE6C8"}, {"t": "Tsyoshi", "m": "Digital sketch, 2021", "img": "/img/play/m/tsyoshi.webp", "href": "/playground#tsyoshi", "tape": "#CFE2FA"}, {"t": "Orange life", "m": "Code, 2026", "live": "life", "href": "/playground#toy-life", "tape": "#FFD8BC"}, {"t": "Orange Is The New Black", "m": "Print, 2024", "img": "/img/play/m/orange.webp", "href": "/playground#orange-is-the-new-black", "tape": "#CFE2FA"}, {"t": "Lotus Flower BnW", "m": "Print, 2024", "img": "/img/play/m/lotus.webp", "href": "/playground#lotus", "tape": "#FBE59A"}, {"t": "Pixel river", "m": "Code, 2026", "live": "river", "href": "/playground#toy-river", "tape": "#BFE6C8"}, {"t": "HASYA", "m": "Liquid type", "img": "/img/play/m/hasya.webp", "href": "/playground#hasya", "tape": "#CFE2FA"}]</script>
+      <div class="rl-sky" aria-hidden="true"><div class="cloudbank" aria-hidden="true" data-ar="4.7368" style="background-image:url(/assets/soft-bank-2.png);--cb:34%"></div></div>
+      
+      <div class="rl-view"><div class="rl-ring">
+        <a class="rl-card" href="/playground#polyman" aria-label="Polyman, Blender, 2023. Open in the playground."><span class="rl-face"><span class="rl-media"><img src="/img/play/m/polyman.webp" alt="" decoding="async" draggable="false"></span><span class="rl-label"><b>Polyman</b><small>Blender, 2023</small></span><i class="rl-tape" style="--tc:#FBE59A"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+<a class="rl-card" href="/playground#switch" aria-label="Nintendo Switch (Glass), Blender, 2022. Open in the playground."><span class="rl-face"><span class="rl-media"><img src="/img/play/m/switch.webp" alt="" decoding="async" draggable="false"></span><span class="rl-label"><b>Nintendo Switch (Glass)</b><small>Blender, 2022</small></span><i class="rl-tape" style="--tc:#BFE6C8"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+<a class="rl-card" href="/playground#battle-of-titans" aria-label="Battle of Titans, Blender, 2023. Open in the playground."><span class="rl-face"><span class="rl-media"><img src="/img/play/m/titans.webp" alt="" decoding="async" draggable="false"></span><span class="rl-label"><b>Battle of Titans</b><small>Blender, 2023</small></span><i class="rl-tape" style="--tc:#CFE2FA"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+<a class="rl-card" href="/playground#flower-power" aria-label="Flower Power, C-type hand print, 2024. Open in the playground."><span class="rl-face"><span class="rl-media"><img src="/img/play/m/flower.webp" alt="" decoding="async" draggable="false"></span><span class="rl-label"><b>Flower Power</b><small>C-type hand print, 2024</small></span><i class="rl-tape" style="--tc:#FFD8BC"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+<a class="rl-card" href="/playground#toy-asterisk" aria-label="Asterisk, turning, Code, 2026. Open in the playground."><span class="rl-face"><span class="rl-media"><canvas data-live="asterisk" data-paused="1"></canvas></span><span class="rl-label"><b>Asterisk, turning</b><small>Code, 2026</small></span><i class="rl-tape" style="--tc:#CFE2FA"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+<a class="rl-card" href="/playground#toy-life" aria-label="Orange life, Code, 2026. Open in the playground."><span class="rl-face"><span class="rl-media"><canvas data-live="life" data-paused="1"></canvas></span><span class="rl-label"><b>Orange life</b><small>Code, 2026</small></span><i class="rl-tape" style="--tc:#FFD8BC"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+<a class="rl-card" href="/playground#orange-is-the-new-black" aria-label="Orange Is The New Black, Print, 2024. Open in the playground."><span class="rl-face"><span class="rl-media"><img src="/img/play/m/orange.webp" alt="" decoding="async" draggable="false"></span><span class="rl-label"><b>Orange Is The New Black</b><small>Print, 2024</small></span><i class="rl-tape" style="--tc:#CFE2FA"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+<a class="rl-card" href="/playground#lotus" aria-label="Lotus Flower BnW, Print, 2024. Open in the playground."><span class="rl-face"><span class="rl-media"><img src="/img/play/m/lotus.webp" alt="" decoding="async" draggable="false"></span><span class="rl-label"><b>Lotus Flower BnW</b><small>Print, 2024</small></span><i class="rl-tape" style="--tc:#FBE59A"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+<a class="rl-card" href="/playground#toy-river" aria-label="Pixel river, Code, 2026. Open in the playground."><span class="rl-face"><span class="rl-media"><canvas data-live="river" data-paused="1"></canvas></span><span class="rl-label"><b>Pixel river</b><small>Code, 2026</small></span><i class="rl-tape" style="--tc:#BFE6C8"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+<a class="rl-card" href="/playground#hasya" aria-label="HASYA, Liquid type. Open in the playground."><span class="rl-face"><span class="rl-media"><img src="/img/play/m/hasya.webp" alt="" decoding="async" draggable="false"></span><span class="rl-label"><b>HASYA</b><small>Liquid type</small></span><i class="rl-tape" style="--tc:#CFE2FA"></i></span><span class="rl-back" aria-hidden="true"></span></a>
+      </div></div>
+      <header class="rl-hd"><h2 id="bfTitle" class="s" style="--i:0">Creative <em>brainfarts</em></h2><p class="s" style="--i:1">Renders, prints, sketches and code toys. The stuff I make when nobody’s asked for anything.</p><div class="hcta s" style="--i:2"><a class="cta" href="/playground"><span class="t">Enter the playground</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a></div></header>
+      <div class="rl-foot"><span class="rl-hint" aria-hidden="true">Drag, swipe or use the arrow keys</span><div class="rl-count" aria-hidden="true"><span class="rl-num"><span class="rl-d"><span class="rl-strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="rl-d"><span class="rl-strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="rl-d"><span class="rl-strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span></span><span class="rl-caption">Loading brainfarts</span></div></div>
+    </div></div>
+  </section>
+</main>
+<footer class="site-footer sf3 sf5" id="contact" data-section="contact" aria-labelledby="contactTitle">
+  <div class="sf-in">
+    <span class="gtile" aria-hidden="true"><canvas data-gt="ast"></canvas></span>
+    <h2 id="contactTitle">Your turn. Let’s ship <em>yours.</em></h2>
+    <p class="sf-lede">Got a messy product problem? Tell me about it.</p>
+    <div class="sf-acts">
+      <a class="cta" href="https://cal.com/harshilpujara/30min" target="_blank" rel="noopener"><span class="t">Book a 30 min call</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
+      <button type="button" class="mailx" data-mail="harshilisworking@gmail.com" aria-label="Copy my email address, harshilisworking@gmail.com"><span class="mx-ic" aria-hidden="true"><svg viewBox="0 0 9 7" shape-rendering="crispEdges"><path d="M0 0h9v7H0z" fill="#FFD3B5"/><path d="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h3v1H3zM6 2h1v1H6zM7 1h1v1H7zM8 0h1v1H8z" fill="#FF6A13"/></svg></span><span class="mx-addr">harshilisworking@gmail.com</span><span class="mx-act"><span class="mx-a1">Copy</span><span class="mx-a2">Copied</span><span class="mx-a3">Press ⌘C</span></span><span class="mx-live sr" aria-live="polite"></span></button>
+    </div>
+  </div>
+  <div class="sf-bank">
+    <div class="cloudbank" aria-hidden="true" data-ar="3.9130" style="background-image:url(/assets/soft-bank-1.png);--cb:100%"></div>
+    <div class="sf-card">
+      <div class="sf-cols">
+        <nav class="sf-col" aria-labelledby="sfc1"><p id="sfc1">Explore</p><ul>
+          <li><a href="/"><span class="t">Home</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="/work"><span class="t">Work</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="/playground"><span class="t">Play</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="/about"><span class="t">About</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="/notes"><span class="t">Notes</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+        </ul></nav>
+        <nav class="sf-col" aria-labelledby="sfc3"><p id="sfc3">Say hi</p><ul>
+          <li><a href="https://cal.com/harshilpujara/30min" target="_blank" rel="noopener"><span class="t">Book a call</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="mailto:harshilisworking@gmail.com"><span class="t">Write an email</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="https://docs.google.com/document/d/1_GEqHeqDQHotzAKCthKNAOUaAJdtCCNA_r8nCL4pNrI/edit?usp=sharing" target="_blank" rel="noopener"><span class="t">Peek at my CV</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+        </ul></nav>
+      </div>
+      <div class="sf-ascii" aria-hidden="true"><pre></pre></div>
+      <div class="sf-bar">
+        <span>© 2026 Harshil Pujara</span>
+        <span class="sf-time"><i aria-hidden="true"></i>Bengaluru, <b data-clock>&nbsp;</b></span>
+        <a class="sf-up" href="#main">Back to the top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>window.FIELD = { draw() {}, enter() {}, leave() {} };
+(() => { const set = () => { const i = document.getElementById('intro'); if (!i || scrollY > 10) return; const H = innerHeight, b = i.getBoundingClientRect().bottom; const m = innerWidth < 760, off = m ? 110 : 64, gap = m ? 40 : 32, top = Math.round(Math.max(H * .5, b + off + gap));
+  document.documentElement.style.setProperty('--band-top', top + 'px');
+  /* the logo row always sits under the intro; if the window is too short to hold it, it steps aside instead of overlapping */
+  const hm = document.querySelector('.hmeta'), fits = top - off + (hm ? hm.offsetHeight : 40) < H - 14;
+  document.documentElement.classList.toggle('hm-tight', !fits);
+  document.documentElement.classList.toggle('hint-tight', top - off + (hm ? hm.offsetHeight : 40) > H - 70); };
+  addEventListener('resize', set); addEventListener('load', set); if (document.fonts) document.fonts.ready.then(set); setTimeout(set, 60);
+  /* the mark flips to the face: hover on desktop, tap anywhere. The photo resolves from chunky pixels as it turns */
+  const fl = document.querySelector('.hflip');
+  if (fl) {
+    const im = fl.querySelector('.hf-back img'), pc = fl.querySelector('.hf-px'), pg = pc.getContext('2d'), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tm = [];
+    const pix = () => { tm.forEach(clearTimeout); tm = []; if (rm || !im.complete || !im.naturalWidth) { pc.style.opacity = 0; return; }
+      const W = pc.width = Math.round(pc.clientWidth * Math.min(2, devicePixelRatio || 1)) || 200; pc.height = W; pc.style.opacity = 1;
+      const s = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - s) / 2, sy = (im.naturalHeight - s) / 2;
+      [5, 9, 16, 30, 0].forEach((n, i) => tm.push(setTimeout(() => { if (!n) { pc.style.opacity = 0; return; } pg.imageSmoothingEnabled = true; pg.clearRect(0, 0, W, W); pg.drawImage(im, sx, sy, s, s, 0, 0, n, n); pg.imageSmoothingEnabled = false; pg.drawImage(pc, 0, 0, n, n, 0, 0, W, W); }, 140 + i * 95))); };
+    const set = on => { if (fl.classList.contains('on') === on) return; fl.classList.toggle('on', on); fl.setAttribute('aria-pressed', on); if (on) pix(); };
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches; let over = false;
+    if (fine) { fl.addEventListener('pointerenter', () => { over = true; set(true); }); fl.addEventListener('pointerleave', () => { over = false; set(false); }); }
+    /* on arrival the tile turns once by itself, shows the face, and turns back; after that it answers to hover */
+    const once = () => { if (rm || scrollY > 40) return; set(true); setTimeout(() => { if (!over) set(false); }, 2300); };
+    const intro = document.getElementById('intro');
+    const wait = () => { if (intro && intro.classList.contains('in')) setTimeout(once, 900); else setTimeout(wait, 120); };
+    if (document.readyState === 'complete') wait(); else addEventListener('load', wait);
+    fl.addEventListener('click', () => set(fine ? true : !fl.classList.contains('on')));
+  }
+  /* depth: the cloud layers lean a few pixels toward the cursor, eased, and settle back when it rests */
+  const sky = document.querySelector('.hsky'); if (!sky || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let tx = 0, ty = 0, x = 0, y = 0, on = false;
+  addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; if (!on) { on = true; requestAnimationFrame(tick); } }, { passive: true });
+  const tick = () => { x += (tx - x) * .04; y += (ty - y) * .04; sky.style.setProperty('--mx', x.toFixed(4)); sky.style.setProperty('--my', y.toFixed(4)); if (Math.abs(tx - x) + Math.abs(ty - y) > .0005) requestAnimationFrame(tick); else on = false; };
+})();</script>
 
 <script>
 (() => {
@@ -597,12 +1097,12 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const outCubic = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
   const inOut = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const LIGHT = '#FFB877', DEEP = '#FF7A00', WHITE = '#FFFFFF';
+  const LIGHT = '#FFC59C', DEEP = '#FF6A13', WHITE = '#FFFFFF';
   const S = 22;
 
   /* ---------- smooth scroll ---------- */
   let lenis = null;
-  if (!reduce && window.Lenis) { try { lenis = new Lenis({ lerp: 0.1 }); window.__lenis = lenis; const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); } catch (e) { lenis = null; } }
+  if (!reduce && window.Lenis) { try { lenis = new Lenis({ lerp: .075, wheelMultiplier: .95, touchMultiplier: 1.1 }); window.__lenis = lenis; const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); } catch (e) { lenis = null; } }
 
   /* ---------- canvases + the five fills ---------- */
   const sky = document.getElementById('sky'), sx = sky.getContext('2d');
@@ -612,10 +1112,10 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
   const fillsFor = ctx => [null, ctx.createPattern(chkLW, 'repeat'), LIGHT, ctx.createPattern(chkDL, 'repeat'), DEEP];
   let FS, FF;
 
-  const MARK = [[3, 3, 4, 4, 3, 2], [3, 1, 0, 0, 1, 3], [4, 1, 0, 0, 1, 3], [3, 2, 1, 1, 2, 4], [2, 3, 3, 4, 3, 3]];
+  const MARK = [[0, 0, 0, 3, 0, 0, 0], [3, 0, 0, 4, 0, 0, 3], [0, 4, 0, 4, 0, 4, 0], [0, 0, 4, 4, 4, 0, 0], [0, 4, 0, 4, 0, 4, 0], [3, 0, 0, 4, 0, 0, 3], [0, 0, 0, 3, 0, 0, 0]];
   function drawMark(ctx, fills, x, y, w, h) {
-    const cw = w / 6, ch = h / 5;
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) { const lv = MARK[r][c]; if (!lv) continue; ctx.fillStyle = fills[lv]; ctx.fillRect(Math.round(x + c * cw), Math.round(y + r * ch), Math.ceil(cw), Math.ceil(ch)); }
+    const cw = w / MARK[0].length, ch = h / MARK.length;
+    for (let r = 0; r < MARK.length; r++) for (let c = 0; c < MARK[0].length; c++) { const lv = MARK[r][c]; if (!lv) continue; ctx.fillStyle = fills[lv]; ctx.fillRect(Math.round(x + c * cw), Math.round(y + r * ch), Math.ceil(cw), Math.ceil(ch)); }
   }
   const tileCv = document.getElementById('tileCv');
   function paintTile(dpr) {
@@ -625,13 +1125,10 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
     t.clearRect(0, 0, r.width, r.height); drawMark(t, fillsFor(t), 0, 0, r.width, r.height);
   }
   function paintLogo() {
-    const g = document.getElementById('logoCv').getContext('2d');
-    const M = ['1............', '1............', '1.......11...', '111.....1.1..', '1.1.....11...', '1.1.....1....', '1.1.....1....', '.............', '.............', '.............', '.............'];
-    const SK = ['.......2222..', '.....233332..', '....23443321.', '...234443321.', '..1234443321.', '..1233333321.', '...122222211.', '....111111...', '.............', '.............', '.............'];
-    g.clearRect(0, 0, 13, 11);
-    SK.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { if (ch === '1' && (x + y) % 2) return; g.fillStyle = +ch >= 3 ? DEEP : LIGHT; g.fillRect(x, y, 1, 1); } }));
-    M.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '1') { g.fillStyle = '#000'; g.fillRect(x, y, 1, 1); } }));
+    const g = document.getElementById('logoCv').getContext('2d'); g.clearRect(0, 0, 7, 7);
+    MARK.forEach((row, y) => row.forEach((lv, x) => { if (lv) { g.fillStyle = lv >= 4 ? DEEP : LIGHT; g.fillRect(x, y, 1, 1); } }));
   }
+
 
   /* ---------- 3D value noise ---------- */
   const h3 = (x, y, z) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -689,7 +1186,7 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
   const LOAD_MS = 760;
   function applyWords() {
     if (mode === 'load') {
-      A.forEach((w, i) => { const anchor = .02 + i * .1, g0 = .19 + i * .12; const g = clamp((L - g0) / .17, 0, 1); wordState(w, g, L >= anchor && g < .85); w.style.filter = 'none'; });
+      A.forEach((w, i) => { const anchor = .02 + i * .06, g0 = .16 + i * .062; const g = clamp((L - g0) / .17, 0, 1); wordState(w, g, L >= anchor && g < .85); w.style.filter = 'none'; });
       B.forEach(w => wordState(w, 0, false)); tileWord.style.opacity = 0; return;
     }
     A.forEach((w, i) => {
@@ -711,6 +1208,7 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
 
   function drawSky() {
     sx.clearRect(0, 0, W, H);
+    if (window.FIELD) { const la = layerA.getBoundingClientRect(); window.FIELD.draw(sx, { mode, L, m, W, H, cx: la.left + la.width / 2, cy: la.top + la.height / 2 }); return; }
     if (mode === 'wait' || (mode === 'live' && m >= .32)) return;
     const la = layerA.getBoundingClientRect(), cx = la.left + la.width / 2, cy = la.top + la.height / 2;
     const paths = [null, new Path2D(), new Path2D(), new Path2D(), new Path2D()];
@@ -752,7 +1250,7 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
       const la = layerA.getBoundingClientRect(), hc = [la.left + la.width / 2, la.top + la.height * .42];
       const tr = tileEl.getBoundingClientRect(), tc = [tr.left + tr.width / 2, tr.top + tr.height / 2];
       const grow = outCubic(smooth(.12, .2, m)), k = inOut(smooth(.37, .53, m));
-      const bw = S * 6.6, bh = S * 5.5;
+      const bw = S * 7, bh = S * 7;
       const w = bw * (.5 + .5 * grow) * (1 - k) + tr.width * k, h = bh * (.5 + .5 * grow) * (1 - k) + tr.height * k;
       drawMark(fxx, FF, hc[0] + (tc[0] - hc[0]) * k - w / 2, hc[1] + (tc[1] - hc[1]) * k - h / 2, w, h);
     }
@@ -776,9 +1274,9 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
     }
     /* the sky canvases are fixed: once the stage unpins, carry them up with it */
     const off = Math.min(0, hero.getBoundingClientRect().bottom - H);
-    if (off !== skyOff) { skyOff = off; sky.style.transform = fx.style.transform = off ? `translate3d(0,${off.toFixed(1)}px,0)` : ''; }
+    if (off !== skyOff) { skyOff = off; sky.style.transform = fx.style.transform = document.getElementById('sky3').style.transform = off ? `translate3d(0,${off.toFixed(1)}px,0)` : ''; }
     if (off < -H) { requestAnimationFrame(frame); return; }
-    if (mode !== 'wait') { applyWords(); drawSky(); drawFx(); }
+    drawSky(); if (mode !== 'wait') { applyWords(); drawFx(); }
     requestAnimationFrame(frame);
   }
 
@@ -1018,8 +1516,8 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
     if (a !== f.active) {
       const prev = f.shots[f.active];
       s.el.classList.add('pre'); void s.el.offsetWidth; s.el.classList.add('on'); s.el.classList.remove('pre');
-      if (prev) prev.el.classList.remove('on');
-      f.active = a; f.pv.style.backgroundColor = s.bg || '#F3E6DE';
+      if (prev) { prev.el.classList.remove('on'); if (window.__warp) window.__warp(f.pv, prev.el, s.el); }
+      f.active = a; f.pv.style.backgroundColor = /^#1/.test(s.bg || '') ? '#0D0D0F' : (getComputedStyle(f.pv).getPropertyValue('--pastel').trim() || s.bg || '#F3E6DE');
     }
     animLayers(f, s, lt); camera(f, s, lt);
     const K = s.cur;
@@ -1079,7 +1577,7 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
   let last = performance.now();
   const tick = now => {
     const dt = Math.min(50, now - last) / 1000; last = now;
-    for (const f of films) { if (!f.vis) continue; if (!f.W) lay(f); f.t = (f.t + dt) % f.total; render(f, f.t); }
+    for (const f of films) { if (!f.vis) continue; if (!f.W) lay(f); f.t = (f.t + dt * 1.12) % f.total; render(f, f.t); }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -1088,23 +1586,23 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
 <script>
 /* ---------- AI side quests: flip-and-stretch carousel (WebGL2: scene pass + screen-space stretch pass) ---------- */
 (() => {
-  const sec = document.getElementById('quests'), stage = document.getElementById('qstage'), cv = document.getElementById('qcv'), ov = document.getElementById('qov');
+  const sec = document.getElementById('side-quests'), stage = document.getElementById('qstage'), cv = document.getElementById('qcv'), ov = document.getElementById('qov');
   if (!sec || !cv) return;
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
   if (!gl) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const BG = [0x10 / 255, 0x10 / 255, 0x12 / 255];
+  const BG = [0x16 / 255, 0x1C / 255, 0x38 / 255];
 
   /* tuned values: card size, spacing, depth, and the stretch look */
-  const P = { hFrac: .627, wFrac: .56, wFracTall: .8, gap: .17, gapTall: .1, depthRatio: .515, fov: 32, radius: .034, sheen: .14,
+  const P = { hFrac: .8, wFrac: .7, wFracTall: .86, gap: .085, gapTall: .06, depthRatio: .515, fov: 32, radius: .034, sheen: .14,
     zone: .4, stretch: 2, flare: .62, flarePow: 1.8, aberration: .03, blur: 4.6, smear: .14, saturate: .45, rim: .9, rimWidth: .2, rimHue: 52, speedZone: .14,
     stiffness: 9, motion: .12, wheel: 1 };
 
   const CARDS = [
     { kicker: 'Side quest 01 · Open source', name: 'yapp', line: 'Talk instead of typing. Voice-to-text for Windows.', tags: ['Rust', 'Open source', 'Windows'], href: 'https://useyapp.vercel.app', cta: 'Try yapp', video: 'img/q/yapp.mp4', poster: 'img/q/yapp.webp', bg: '#F4F1FB' },
-    { kicker: 'Side quest 02', name: 'Debrief', line: 'Case study and demo coming soon.', tags: [], art: 'debrief', bg: '#1B1C21', dark: true },
-    { kicker: 'Side quest 03', name: 'Next quest', line: 'In the works.', tags: [], art: 'slot', bg: '#1A1A1E', dark: true, muted: true },
-    { kicker: 'Side quest 04', name: 'Next quest', line: 'In the works.', tags: [], art: 'slot', bg: '#1A1A1E', dark: true, muted: true }
+    { kicker: 'Side quest 02 · Redesign', name: 'INDmoney', line: 'Rethinking mutual fund switching.', tags: ['Fintech', 'Mutual funds'], href: 'https://lnkd.in/p/d8bCFRQR', cta: 'Watch it', video: 'img/q/indmoney.mp4', poster: 'img/q/indmoney.webp', bg: '#EEF3F8' },
+    { kicker: 'Side quest 03 · Fintech', name: 'FX Co-Pilot', line: 'Smarter cross-border payments.', tags: ['Fintech', 'Freelancers'], href: 'https://lnkd.in/p/dzNECYEs', cta: 'Watch it', video: 'img/q/fxcopilot.mp4', poster: 'img/q/fxcopilot.webp', bg: '#EEF3F8' },
+    { kicker: 'Side quest 04', name: 'Debrief', line: 'Case study and demo coming soon.', tags: [], art: 'debrief', bg: '#1B1C21', dark: true }
   ];
   const n = CARDS.length;
 
@@ -1437,7 +1935,7 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
 (() => {
   const br = document.getElementById('qbridge'), cv = document.getElementById('qpx'); if (!br || !cv) return;
   const g = cv.getContext('2d'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const S = 22, DARK = '#0D0D0F', MID = '#1E1E22', ORA = '#FF7A00', W8 = .32;
+  const S = 22, DARK = '#161C38', MID = '#232B4F', ORA = '#FF6A13', W8 = .32;
   let W = 0, H = 0, dpr = 1, z = 0, last = performance.now(), prevKey = '', chk = null;
   const h3 = (x, y, k) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(k | 0, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const sm = t => t * t * (3 - 2 * t);
@@ -1487,86 +1985,80 @@ a:hover > .qpanel > .gcta .a svg, a:focus-visible > .qpanel > .gcta .a svg { tra
 })();
 </script>
 <script>
-/* ---------- That's me: a camera that rises from the desk to a top shot; every object can be picked up ---------- */
+/* ---------- About: live pixel glyphs, and two cursors in the file ---------- */
 (() => {
-  const sec = document.querySelector('.desk'), stage = document.getElementById('dstage'), cam = document.getElementById('dcam'), text = sec && sec.querySelector('.dtext'), hint = sec && sec.querySelector('.dhint');
-  if (!sec) return;
+  const sec = document.querySelector('.about'); if (!sec) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const DIM = {"notebook": [580, 843], "patch": [821, 847], "sticky": [691, 691], "pass": [1243, 593], "coffee": [759, 658], "sketch1": [1116, 859], "sketch2": [908, 698], "pen": [139, 915], "pins": [411, 282], "portrait": [1376, 768]};
-  /* x, y: centre as a fraction of the view; w: width as a fraction of the view width; r: rotation; z: height above the desk.  m*: phones */
-  const O = [
-    { k: 'sketch2', x: .86, y: .74, w: .26, r: 7, z: 2, mx: .84, my: .8, mw: .62, mr: 8 },
-    { k: 'sketch1', x: .9, y: .5, w: .3, r: -6, z: 4, mx: .9, my: .63, mw: .66, mr: -10 },
-    { k: 'portrait', x: .69, y: .25, w: .17, r: -5, z: 6, mx: .26, my: .27, mw: .44, mr: -6, print: true },
-    { k: 'notebook', x: .12, y: .58, w: .2, r: -12, z: 8, mx: .17, my: .8, mw: .42, mr: -12 },
-    { k: 'patch', x: .1, y: .46, w: .11, r: -9, z: 14, mx: .12, my: .7, mw: .24, mr: -9 },
-    { k: 'sticky', x: .22, y: .2, w: .12, r: 5, z: 10, mx: .76, my: .17, mw: .3, mr: 5 },
-    { k: 'pass', x: .17, y: .9, w: .23, r: -7, z: 9, mx: .42, my: .95, mw: .58, mr: -8 },
-    { k: 'coffee', x: .87, y: .15, w: .11, r: 0, z: 16, mx: .86, my: .36, mw: .26, mr: 0 },
-    { k: 'pen', x: .75, y: .78, w: .022, r: 32, z: 12, mx: .6, my: .7, mw: .05, mr: 28 },
-    { k: 'pins', x: .58, y: .9, w: .08, r: 0, z: 7, mx: .5, my: .1, mw: .2, mr: 0 }
-  ];
-  const els = O.map(o => {
-    const d = document.createElement('div'); d.className = 'dobj' + (o.print ? ' print' : ''); d.dataset.k = o.k;
-    const im = new Image(); im.src = `img/desk/${o.k}.webp`; im.alt = ''; im.decoding = 'async'; im.draggable = false; d.appendChild(im);
-    cam.appendChild(d); return { o, d, dx: 0, dy: 0, lift: 0, liftT: 0, sw: 0, swT: 0, z: o.z };
-  });
-  let W = 0, H = 0, narrow = false, e = 0, eT = 0, mx = 0, my = 0, tmx = 0, tmy = 0, top = 30, drag = null;
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  function size() { W = stage.clientWidth; H = stage.clientHeight; narrow = W / H < .9; els.forEach(place); }
-  function place(it) {
-    const o = it.o, w = (narrow ? o.mw : o.w) * W, [nw, nh] = DIM[o.k], h = w * nh / nw;
-    it.w = w; it.h = h; it.x = (narrow ? o.mx : o.x) * W; it.y = (narrow ? o.my : o.y) * H; it.r = narrow ? o.mr : o.r;
-    it.d.style.width = w + 'px';
-  }
-  function paint(it) {
-    const z = it.z + it.lift * 60 + it.lift * 0;
-    it.d.style.transform = `translate3d(${(it.x + it.dx - it.w / 2).toFixed(1)}px,${(it.y + it.dy - it.h / 2).toFixed(1)}px,${z.toFixed(1)}px) rotate(${(it.r + it.sw).toFixed(2)}deg) scale(${(1 + it.lift * .045).toFixed(4)})`;
-    it.d.style.setProperty('--sy', (4 + z * .35).toFixed(1) + 'px'); it.d.style.setProperty('--sb', (6 + z * .6).toFixed(1) + 'px');
-  }
-  /* drag: only once the camera has settled into the top shot */
-  stage.addEventListener('pointerdown', ev => {
-    const t = ev.target.closest('.dobj'); if (!t || e < .97) return;
-    const it = els.find(x => x.d === t); ev.preventDefault();
-    drag = { it, x: ev.clientX, y: ev.clientY, dx: it.dx, dy: it.dy, lx: ev.clientX, id: ev.pointerId };
-    it.liftT = 1; it.z = ++top; t.classList.add('drag'); try { t.setPointerCapture(ev.pointerId); } catch (_) {}
-  });
-  addEventListener('pointermove', ev => {
-    if (ev.pointerType === 'mouse') { const r = stage.getBoundingClientRect(); tmx = (ev.clientX - r.left) / r.width * 2 - 1; tmy = (ev.clientY - r.top) / r.height * 2 - 1; }
-    if (!drag || ev.pointerId !== drag.id) return;
-    const it = drag.it; it.dx = drag.dx + ev.clientX - drag.x; it.dy = drag.dy + ev.clientY - drag.y;
-    it.swT = Math.max(-9, Math.min(9, (ev.clientX - drag.lx) * .5)); drag.lx = ev.clientX;
-  });
-  const end = ev => { if (!drag || (ev && ev.pointerId !== drag.id)) return; drag.it.liftT = 0; drag.it.swT = 0; drag.it.d.classList.remove('drag'); drag = null; };
-  addEventListener('pointerup', end); addEventListener('pointercancel', end);
-  stage.addEventListener('pointerover', ev => { const t = ev.target.closest('.dobj'); if (t && !drag && e > .97) { const it = els.find(x => x.d === t); it.liftT = .25; } });
-  stage.addEventListener('pointerout', ev => { const t = ev.target.closest('.dobj'); if (t && (!drag || drag.it.d !== t)) { const it = els.find(x => x.d === t); it.liftT = 0; } });
-
-  let last = performance.now();
+  const OR = '#FF6A13', PE = '#FFC59C', INK = '#26262B', WH = '#FFFFFF';
+  /* each glyph is an 8x8 pixel drawing, redrawn on a slow tick so it lives */
+  const AST = ['...#....', '#..#..#.', '.#.#.#..', '..###...', '.#.#.#..', '#..#..#.', '...#....', '........'];
+  const PIN = ['..####..', '.##..##.', '.#....#.', '.##..##.', '..####..', '...##...', '...##...', '........'];
+  /* Bengaluru, in a steel tumbler: filter coffee with its froth, standing in a dabarah, steam rising */
+  const CUP = ['............', '............', '............', '..LFFFFFFL..', '..HLLLLLMD..', '..HLLLLLMD..', '...MMMMMM...', '...HLLLMD...', '...HLLLMD...', '.HLLLLLLLLD.', '..DMMMMMMD..', '...DDDDDD...'];
+  const CPC = { H: '#F2F4F7', L: '#C9CED6', M: '#9AA3AF', D: '#5F6772', F: '#E3C79B' };
+  const ICO = {
+    cup: (g, t) => { CUP.forEach((r, y) => [...r].forEach((c, x) => { if (CPC[c]) { g.fillStyle = CPC[c]; g.fillRect(x, y, 1, 1); } }));
+      g.fillStyle = '#8A5A2E'; g.fillRect(3 + (t % 3), 3, 2, 1);
+      g.fillStyle = 'rgba(160,168,180,.85)'; const a = t % 2, b = (t + 1) % 2; g.fillRect(4 + a, 2, 1, 1); g.fillRect(5 - a, 1, 1, 1); g.fillRect(4 + a, 0, 1, 1); g.fillRect(7 + b, 2, 1, 1); g.fillRect(8 - b, 1, 1, 1); },
+    ast: (g, t) => AST.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') { g.fillStyle = (x + y + t) % 5 === 0 ? PE : OR; g.fillRect(x, y, 1, 1); } })),
+    pin: (g, t) => { PIN.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') { g.fillStyle = INK; g.fillRect(x, y, 1, 1); } })); g.fillStyle = t % 4 < 2 ? OR : PE; g.fillRect(3, 2, 2, 1); g.fillRect(3, 3, 2, 1); g.fillStyle = PE; g.fillRect(2 - (t % 3 === 0 ? 1 : 0), 7, 4 + (t % 3 === 0 ? 2 : 0), 1); },
+    wave: (g, t) => { for (let x = 0; x < 8; x++) { const h = 3 + Math.round(2.2 * Math.sin((x + t) * .8)); for (let y = 8 - h; y < 8; y++) { g.fillStyle = y === 8 - h ? OR : ((x + y) % 2 ? PE : OR); g.fillRect(x, y, 1, 1); } } },
+    build: (g, t) => { const n = t % 10; const B = [[0, 6, 4, 2], [4, 6, 4, 2], [1, 4, 3, 2], [4, 4, 3, 2], [2, 2, 4, 2], [3, 0, 2, 2]]; B.forEach((b, i) => { if (i <= n) { g.fillStyle = i % 2 ? PE : OR; g.fillRect(b[0], b[1], b[2], b[3]); g.fillStyle = INK; g.fillRect(b[0], b[1], 1, 1); } }); },
+    grid: (g, t) => { g.fillStyle = INK; [[1, 1], [4, 1], [1, 4], [4, 4]].forEach(([x, y], i) => { g.fillStyle = (i === t % 4) ? WH : INK; g.fillRect(x, y, 3, 3); }); },
+    blocks: (g, t) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y + Math.floor(t / 2)) % 4 === 0) { g.fillStyle = WH; g.fillRect(x, y, 1, 1); } g.fillStyle = WH; g.fillRect(2, 2, 4, 4); g.fillStyle = '#FF6A13'; g.fillRect(3, 3, 2, 2); },
+    spark: (g, t) => { const r = 1 + t % 3; g.fillStyle = WH; g.fillRect(3, 3 - r, 2, 2 + 2 * r); g.fillRect(3 - r, 3, 2 + 2 * r, 2); if (t % 3 === 2) { g.fillRect(1, 1, 1, 1); g.fillRect(6, 1, 1, 1); g.fillRect(1, 6, 1, 1); g.fillRect(6, 6, 1, 1); } },
+  };
+  const cvs = [...sec.querySelectorAll('canvas.px')].map(c => { const n = c.dataset.ico === 'cup' ? 12 : 8; c.width = n; c.height = n; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { c, g, k: c.dataset.ico, n }; });
+  let tick = 0;
+  const paint = () => cvs.forEach(o => { o.g.clearRect(0, 0, o.n, o.n); ICO[o.k](o.g, tick); });
+  paint(); if (!reduce) setInterval(() => { const r = sec.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { tick++; paint(); } }, 220);
+  /* reveal */
+  /* scroll: the statement arrives one line at a time, then the tags, then the way on */
+  const stEl = sec.querySelector('.abst');
+  [...stEl.childNodes].forEach(n => { if (n.nodeType !== 3) return; const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) f.append(w); else { const e = document.createElement('span'); e.className = 'w'; e.textContent = w; f.append(e); } }); n.replaceWith(f); });
+  const parts = [...stEl.querySelectorAll('.w, .abme, .px')];
+  let steps = [];
+  const group = () => {
+    const lines = []; let last = null; const fs = parseFloat(getComputedStyle(stEl).fontSize);
+    parts.forEach(p => { const cy = p.offsetTop + p.offsetHeight / 2; if (last === null || Math.abs(cy - last) > fs * .5) { lines.push([]); last = cy; } lines[lines.length - 1].push(p); });
+    steps = [[sec.querySelector('.absel'), sec.querySelector('.abs')], ...lines, ...[...sec.querySelectorAll('.abtags li')].map(x => [x]), [sec.querySelector('.abcta')]];
+  };
+  const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  let pAbout = 0;
+  const reveal = () => {
+    const r = sec.getBoundingClientRect(), p = reduce ? 1 : Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
+    pAbout = p; const n = steps.length;
+    steps.forEach((els, k) => { const a = .04 + k / n * .72, e = reduce ? 1 : sm((p - a) / .16); els.forEach(el => { if (!el) return; el.style.opacity = e.toFixed(3); el.style.translate = `0 ${((1 - e) * 22).toFixed(1)}px`; el.style.filter = e > .99 ? 'none' : `blur(${((1 - e) * 5).toFixed(2)}px)`; }); });
+  };
+  const regroup = () => { group(); reveal(); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(regroup);
+  addEventListener('resize', regroup); regroup();
+  const loop = () => { reveal(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  /* cursors: "Harshil" drifts between the glyphs; "You" follows the visitor */
+  if (reduce || !matchMedia('(hover: hover)').matches) return;
+  const them = sec.querySelector('.mcur.them'), you = sec.querySelector('.mcur.you');
+  const stops = [...sec.querySelectorAll('.abst .abme, .abst .px, .abtags li, .abcta .cta')];
+  let k = 0, cx = 0, cy = 0, tx = 0, ty = 0, since = 0, last = 0, started = false;
+  const pick = () => { const el = stops[k++ % stops.length], r = el.getBoundingClientRect(), s = sec.getBoundingClientRect(); tx = r.left - s.left + r.width * .62; ty = r.top - s.top + r.height * .7; };
+  sec.addEventListener('pointermove', e => { const s = sec.getBoundingClientRect(); you.style.translate = `${e.clientX - s.left}px ${e.clientY - s.top}px`; you.classList.add('on'); });
+  sec.addEventListener('pointerleave', () => you.classList.remove('on'));
   function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    const r = sec.getBoundingClientRect(), vh = innerHeight;
-    if (r.bottom > 0 && r.top < vh) {
-      const p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh)));
-      eT = reduce ? 1 : ease(Math.min(1, p / .62));
-      e += (eT - e) * (1 - Math.exp(-dt * 10)); if (Math.abs(eT - e) < 1e-4) e = eT;
-      const settled = e > .97;
-      mx += ((settled && !drag ? tmx : 0) - mx) * (1 - Math.exp(-dt * 3)); my += ((settled && !drag ? tmy : 0) - my) * (1 - Math.exp(-dt * 3));
-      /* camera: low and close on the notebook, rising to a straight top-down shot */
-      const F = narrow ? [.3 * W, .25 * H] : [.17 * W, .36 * H];
-      const a = 58 * (1 - e) + my * -3, b = -14 * (1 - e), s = 1 + 1.15 * (1 - e) * (1 - e * .2);
-      const tx = (W / 2 - F[0]) * (1 - e), ty = (H / 2 - F[1]) * (1 - e) + 60 * (1 - e);
-      cam.style.transformOrigin = `${F[0].toFixed(1)}px ${F[1].toFixed(1)}px`;
-      cam.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotateX(${a.toFixed(3)}deg) rotateY(${(mx * 3).toFixed(3)}deg) rotateZ(${b.toFixed(3)}deg) scale(${s.toFixed(4)})`;
-      const to = Math.max(0, Math.min(1, (e - .55) / .35));
-      text.style.opacity = to.toFixed(3); text.style.translate = `-50% calc(-50% + ${((1 - to) * 18).toFixed(1)}px)`; text.style.filter = to < 1 ? `blur(${((1 - to) * 4).toFixed(2)}px)` : '';
-      hint.classList.toggle('on', settled && !drag);
-      els.forEach(it => { it.lift += (it.liftT - it.lift) * (1 - Math.exp(-dt * 14)); it.sw += (it.swT - it.sw) * (1 - Math.exp(-dt * 8)); paint(it); });
+    const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
+    const r = sec.getBoundingClientRect();
+    if (r.top < innerHeight * .8 && r.bottom > 0 && pAbout > .45) {
+      if (!started) { started = true; pick(); cx = tx - 120; cy = ty + 80; them.classList.add('on'); }
+      since += dt; if (since > 2.4) { since = 0; pick(); }
+      const e = 1 - Math.exp(-dt * 3.2); cx += (tx - cx) * e; cy += (ty - cy) * e;
+      them.style.translate = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
     }
     requestAnimationFrame(frame);
   }
-  addEventListener('resize', size); size(); requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
 })();
 </script>
+<script src="/assets/site.js"></script>
+<script src="/assets/reel-pose.js"></script>
+<script src="/assets/toys.js"></script>
+<script src="/assets/reels.js"></script>
 </body>
 </html>

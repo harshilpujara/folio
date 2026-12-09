@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-page="work/staffcare">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zero Designs · A field app that keeps up with staff on the move · Harshil Pujara</title>
+<meta name="description" content="A 0 to 1 redesign for field staff with low digital literacy, working constantly on the move.">
+<meta property="og:title" content="Zero Designs · A field app that keeps up with staff on the move · Harshil Pujara">
+<meta property="og:description" content="A 0 to 1 redesign for field staff with low digital literacy, working constantly on the move.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('pt'))document.documentElement.classList.add('pt-in')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Geist:wght@400;500;600&family=Averia+Serif+Libre:ital,wght@0,300;0,400;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/scrapbit.css">
+<link rel="stylesheet" href="/assets/soft.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <nav class="pill" aria-label="Main">
+    <a class="logo" href="/" aria-label="Harshil Pujara, home"><canvas id="logoCv" width="7" height="7"></canvas></a>
+    <a class="l" href="/work" aria-current="page">Work</a>
+    <a class="l" href="/playground">Play</a>
+    <a class="l" href="/about">About</a>
+    <a class="l" href="/notes">Notes</a>
+    <span class="ask-w">
+      <button type="button" class="ask" id="ask" aria-expanded="false" aria-controls="askPop"><svg class="st" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 9.6 6.4 16 8 9.6 9.6 8 16 6.4 9.6 0 8 6.4 6.4Z"/></svg><span>Ask<span class="hide-xs"> HarshiLLM</span></span></button>
+      <span class="ask-pop" id="askPop" role="status"><b>HarshiLLM is in training.</b> Soon you can ask it anything about my work. Until then, book a call.</span>
+    </span>
+  </nav>
+  <a class="call" href="https://cal.com/harshilpujara/30min" target="_blank" rel="noopener" aria-label="Book a call (opens cal.com in a new tab)"><span class="t">Book a call</span><span class="c"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
+</header>
+<main id="main">
+<article class="c2" style="--tint:#F8E7E5;--deep:#9E1A17;--acc:#E52421">
+<header class="c2-head" id="case-intro" data-section="case-intro">
+  <p class="c2-crumb"><a href="/work">Work</a><span aria-hidden="true">/</span><span>Zero Designs</span></p>
+  <figure class="c2-hero"><button type="button" class="c2-zoom" aria-label="Enlarge: Two phones showing the redesigned Staffcare app"><img src="/img/cs/s_card.webp" alt="Two phones showing the redesigned Staffcare app" width="1684" height="1190" decoding="async"></button></figure>
+  <div class="c2-title">
+    <h1>A field app that keeps up with staff on the move</h1>
+    <p class="c2-sub">A 0 to 1 redesign for field staff with low digital literacy, working constantly on the move.</p>
+    <dl class="c2-meta"><div><dt>Year</dt><dd>2024</dd></div><div><dt>Role</dt><dd>UX design intern</dd></div><div><dt>Users</dt><dd>Field sales and service reps</dd></div><div><dt>Research</dt><dd>30 interviews</dd></div><div><dt>Prototype</dt><dd><a href="https://www.figma.com/proto/tWw9Gf6844dCW7ntpqsnRq/StaffCare---GP-Documentation?page-id=0%3A1&node-id=16-186&p=f&viewport=486%2C-239%2C0.02&t=J9DT6vFZbDmiWvc3-1&scaling=min-zoom&content-scaling=fixed" target="_blank" rel="noopener">Open in Figma ↗</a></dd></div></dl>
+  </div>
+</header>
+<div class="c2-body">
+  <nav class="c2-toc" aria-label="On this page"><ol><li><a href="#case-intro" class="on">Intro</a></li><li><a href="#tldr">The numbers</a></li><li><a href="#overview">Overview</a></li><li><a href="#discovery">Discovery</a></li><li><a href="#problem">Problem</a></li><li><a href="#what-i-learnt">What I learnt</a></li><li><a href="#strategy">Strategy</a></li><li><a href="#task-completion">Task completion</a></li><li><a href="#expense-logging">Expense logging</a></li><li><a href="#impact">Impact</a></li><li><a href="#reflection">Reflection</a></li></ol></nav>
+  <div class="c2-flow">
+    <section class="c2-sec first" id="tldr" aria-label="The numbers"><p class="c2-lab">TL;DR</p><dl class="c2-stats n4 tl"><div><dt>+50%</dt><dd>Task success in testing</dd></div><div><dt class="long">3:45 → 1:20</dt><dd>Minutes spent navigating</dd></div><div><dt>30</dt><dd>Field interviews</dd></div><div><dt>2</dt><dd>Flows that do 80% of the work</dd></div></dl></section>
+<section class="c2-sec" id="overview" aria-labelledby="overview-h"><p class="c2-lab">Overview</p><h2 id="overview-h">It didn’t need a new coat of paint. It needed a new mental model.</h2><p>Staffcare is a field operations app teams use every day on the move: checking in at locations, completing service tasks, logging expenses.</p><p>It was widely adopted, and ageing fast. Visually dated, cognitively heavy, and built around options instead of workflows.</p></section>
+<section class="c2-sec" id="discovery" aria-labelledby="discovery-h"><p class="c2-lab">Discovery</p><h2 id="discovery-h">I studied how the work happens in motion, not in ideal conditions.</h2><p>Stakeholder conversations, field surveys, usability tests on the existing flows, and a look at similar field service tools. Field reps came first, because every inefficiency there compounded downstream.</p></section>
+<div class="c2-two"><div><b>Primary users</b><p>Field sales and service representatives.</p></div><div><b>Also in the room</b><p>Management tracking performance and reimbursements, and IT supporting the tooling.</p></div></div>
+<section class="c2-sec" id="problem" aria-labelledby="problem-h"><p class="c2-lab">Problem</p><h2 id="problem-h">The app was option-first. The users were task-first.</h2><p>The home screen was a dense, unprioritized grid of buttons. Everything looked equally important, and nothing pointed to what mattered now.</p></section>
+<figure class="c2-panel col"><span class="c2-plab">Legacy home · annotated</span><span class="c2-pill before">Before</span><div class="c2-media"><button type="button" class="c2-zoom" aria-label="Enlarge: The legacy Staffcare home, annotated: cluttered interface, inconsistent icons, unclear categories, no hierarchy"><img src="/img/cs/s_old_c.webp" alt="The legacy Staffcare home, annotated: cluttered interface, inconsistent icons, unclear categories, no hierarchy" width="1709" height="962" loading="lazy" decoding="async"></button></div></figure>
+<ul class="c2-list"><li>High cognitive load, especially with low digital literacy.</li><li>Unclear hierarchy, so people had to translate jobs into buttons.</li><li>Slow navigation, with common actions buried.</li><li>Hard to use while travelling, in sunlight, on the move.</li></ul>
+<section class="c2-sec" id="what-i-learnt" aria-labelledby="what-i-learnt-h"><p class="c2-lab">What I learnt</p><h2 id="what-i-learnt-h">Four things changed how I approached it.</h2></section>
+<ol class="c2-cards n4"><li><span class="k">01</span><b>Users think in next steps, not options</b><p>Field staff don’t browse menus. They do what’s next.</p></li><li><span class="k">02</span><b>Two flows drive 80% of the work</b><p>Task completion and expense logging are the backbone of the job.</p></li><li><span class="k">03</span><b>Familiarity is a feature</b><p>Years of muscle memory meant reinventing it would slow adoption.</p></li><li><span class="k">04</span><b>The environment is the user</b><p>Movement, sunlight and low literacy meant the interface had to do more of the work.</p></li></ol>
+<dl class="c2-stats n4"><div><dt>80%</dt><dd>Found navigation too complex</dd></div><div><dt>30%</dt><dd>Found a feature on the first try</dd></div><div><dt>90%</dt><dd>Asked for a more mobile-friendly app</dd></div><div><dt>80%</dt><dd>Struggled with language and context</dd></div></dl>
+<p class="c2-verdict">It wasn’t about missing features. It was about how information was structured and surfaced.</p>
+<section class="c2-sec" id="strategy" aria-labelledby="strategy-h"><p class="c2-lab">Strategy</p><h2 id="strategy-h">Not more features. Less thinking.</h2><p>Keep the familiar tiles to respect muscle memory. Add cards for clarity. Push secondary functions down a layer or two. Surface only what matters right now, add spatial cues, and cut the taps on the flows people use most.</p></section>
+<figure class="c2-panel col"><span class="c2-plab">The strategy</span><div class="c2-media"><button type="button" class="c2-zoom" aria-label="Enlarge: The design strategy, as a loop of four goals"><img src="/img/cs/s_strat.webp" alt="The design strategy, as a loop of four goals" width="1608" height="897" loading="lazy" decoding="async"></button></div></figure>
+<section class="c2-sec" id="task-completion" aria-labelledby="task-completion-h"><p class="c2-lab">Task completion</p><h2 id="task-completion-h">Completing a task isn’t a feature. It’s the job.</h2><p>Every task used to look the same: no priority, no location, no status. People had to stop, scan, and map the real world onto the screen before doing anything.</p></section>
+<figure class="c2-panel bleed"><span class="c2-plab">Task completion · before and after</span><div class="c2-media"><button type="button" class="c2-zoom" aria-label="Enlarge: Task completion: the old tile grid, the new home with a timer, and the task map"><img src="/img/cs/s_task.webp" alt="Task completion: the old tile grid, the new home with a timer, and the task map" width="1800" height="1272" loading="lazy" decoding="async"></button></div></figure>
+<p class="c2-verdict">The map isn’t decoration, it’s orientation. When you’re on the move, spatial context beats labels.</p>
+<div class="c2-ba"><div class="b"><p class="h">Before</p><ul><li>Identical tiles made task states impossible to scan</li><li>No sense of where tasks were in the real world</li><li>Check-in buried behind menus</li><li>Multi-step forms broke momentum</li></ul></div><div class="a"><p class="h">After</p><ul><li>The map anchors location-based tasks</li><li>Colour-coded markers you can recognise at a glance</li><li>Cards show the next step</li><li>Attachments and notes live inside the flow</li></ul></div></div>
+<section class="c2-sec" id="expense-logging" aria-labelledby="expense-logging-h"><p class="c2-lab">Expense logging</p><h2 id="expense-logging-h">Expenses are quick tasks that shape trust.</h2><p>Statuses weren’t clear, amounts had no hierarchy, and logging one took more navigation than it should.</p></section>
+<figure class="c2-panel bleed"><span class="c2-plab">Expense logging · before and after</span><div class="c2-media"><button type="button" class="c2-zoom" aria-label="Enlarge: Expense logging: old screens beside the new grouped list"><img src="/img/cs/s_expense.webp" alt="Expense logging: old screens beside the new grouped list" width="1800" height="1272" loading="lazy" decoding="async"></button></div></figure>
+<p class="c2-verdict">I didn’t add capability, I removed friction.</p>
+<div class="c2-ba"><div class="b"><p class="h">Before</p><ul><li>Cluttered visual hierarchy</li><li>Status tags easy to miss</li><li>Too many taps to log an expense</li><li>Lists that all looked the same</li></ul></div><div class="a"><p class="h">After</p><ul><li>Grouped by approval state</li><li>A one or two tap flow to add an expense</li><li>Bigger tap targets for use on the move</li><li>Amounts you can scan at a glance</li></ul></div></div>
+<section class="c2-sec" id="impact" aria-labelledby="impact-h"><p class="c2-lab">Impact</p><h2 id="impact-h">Things got better.</h2><p>Usability testing with real field staff showed a clear shift: faster completion with fewer errors, lower cognitive load on the move, and more confidence navigating without help.</p></section>
+<dl class="c2-stats n2"><div><dt>+50%</dt><dd>Task success across redesigned flows</dd></div><div><dt>1:20</dt><dd>Minutes navigating, down from 3:45</dd></div></dl>
+<section class="c2-sec" id="reflection" aria-labelledby="reflection-h"><p class="c2-lab">Reflection</p><h2 id="reflection-h">I wasn’t redesigning screens. I was redesigning habits.</h2><p>Balancing familiarity with progress was the hardest constraint, and the most important one.</p><p>Next, I’d sequence tasks automatically by distance and priority, cut unnecessary travel, and move Staffcare from a task tracker toward a tool that helps people decide.</p></section>
+  </div>
+</div>
+<nav class="c2-next" aria-label="Next case study"><a href="/work/adani"><span class="t"><small>Next case study</small><b>One calm timeline for anxious flyers</b><span class="m">Adani Digital Labs · 2023</span><span class="cta"><span class="t">Read the case study</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span></span></span><span class="im"><img src="/img/cs/a_card.webp" alt="" width="1680" height="1190" loading="lazy" decoding="async"></span><div class="cloudbank" aria-hidden="true" data-ar="3.0000" style="background-image:url(/assets/soft-bank-3.png);--cb:42%"></div></a></nav>
+</article>
+<dialog class="c2-lb" id="c2lb" aria-label="Enlarged image"><button type="button" class="c2-lbx" aria-label="Close">Close</button><img alt=""></dialog>
+</main>
+<footer class="site-footer sf3 sf5" id="contact" data-section="contact" aria-labelledby="contactTitle">
+  <div class="sf-in">
+    <span class="gtile" aria-hidden="true"><canvas data-gt="ast"></canvas></span>
+    <h2 id="contactTitle">Your turn. Let’s ship <em>yours.</em></h2>
+    <p class="sf-lede">Got a messy product problem? Tell me about it.</p>
+    <div class="sf-acts">
+      <a class="cta" href="https://cal.com/harshilpujara/30min" target="_blank" rel="noopener"><span class="t">Book a 30 min call</span><span class="a"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></span></a>
+      <button type="button" class="mailx" data-mail="harshilisworking@gmail.com" aria-label="Copy my email address, harshilisworking@gmail.com"><span class="mx-ic" aria-hidden="true"><svg viewBox="0 0 9 7" shape-rendering="crispEdges"><path d="M0 0h9v7H0z" fill="#FFD3B5"/><path d="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h3v1H3zM6 2h1v1H6zM7 1h1v1H7zM8 0h1v1H8z" fill="#FF6A13"/></svg></span><span class="mx-addr">harshilisworking@gmail.com</span><span class="mx-act"><span class="mx-a1">Copy</span><span class="mx-a2">Copied</span><span class="mx-a3">Press ⌘C</span></span><span class="mx-live sr" aria-live="polite"></span></button>
+    </div>
+  </div>
+  <div class="sf-bank">
+    <div class="cloudbank" aria-hidden="true" data-ar="3.9130" style="background-image:url(/assets/soft-bank-1.png);--cb:100%"></div>
+    <div class="sf-card">
+      <div class="sf-cols">
+        <nav class="sf-col" aria-labelledby="sfc1"><p id="sfc1">Explore</p><ul>
+          <li><a href="/"><span class="t">Home</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="/work"><span class="t">Work</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="/playground"><span class="t">Play</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="/about"><span class="t">About</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="/notes"><span class="t">Notes</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+        </ul></nav>
+        <nav class="sf-col" aria-labelledby="sfc3"><p id="sfc3">Say hi</p><ul>
+          <li><a href="https://cal.com/harshilpujara/30min" target="_blank" rel="noopener"><span class="t">Book a call</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="mailto:harshilisworking@gmail.com"><span class="t">Write an email</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+          <li><a href="https://docs.google.com/document/d/1_GEqHeqDQHotzAKCthKNAOUaAJdtCCNA_r8nCL4pNrI/edit?usp=sharing" target="_blank" rel="noopener"><span class="t">Peek at my CV</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg></a></li>
+        </ul></nav>
+      </div>
+      <div class="sf-ascii" aria-hidden="true"><pre></pre></div>
+      <div class="sf-bar">
+        <span>© 2026 Harshil Pujara</span>
+        <span class="sf-time"><i aria-hidden="true"></i>Bengaluru, <b data-clock>&nbsp;</b></span>
+        <a class="sf-up" href="#main">Back to the top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(() => {
+  const D = document;
+  /* the side index follows you down the page */
+  const links = [...D.querySelectorAll('.c2-toc a')], secs = links.map(a => D.querySelector(a.getAttribute('href')));
+  const toc = D.querySelector('.c2-toc'), hero = D.querySelector('.c2-hero');
+  const spy = () => { if (toc && hero) toc.classList.toggle('show', hero.getBoundingClientRect().bottom < 140); let k = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .35) k = i; }); links.forEach((a, i) => a.classList.toggle('on', i === k)); requestAnimationFrame(spy); };
+  if (links.length) requestAnimationFrame(spy);
+  /* media rise in as they arrive */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  D.querySelectorAll('.c2-panel, .c2-sm, .c2-pair, .c2-stats, .c2-cards, .c2-ba, .c2-two, .c2-verdict').forEach(el => io.observe(el));
+  /* any image opens large */
+  const lb = D.getElementById('c2lb'), li = lb && lb.querySelector('img');
+  D.querySelectorAll('.c2-zoom').forEach(b => b.addEventListener('click', () => { const im = b.querySelector('img'); li.src = im.currentSrc || im.src; li.alt = im.alt; lb.showModal(); window.__lenis && window.__lenis.stop(); }));
+  if (lb) { lb.addEventListener('click', () => lb.close()); lb.addEventListener('close', () => { window.__lenis && window.__lenis.start(); }); }
+})();
+</script>
+<script src="/assets/views.js" data-case></script>
+</body>
+</html>
