@@ -16,11 +16,13 @@
       const setBtn = () => { if (!vb) return; vb.classList.toggle('paused', !want); vb.setAttribute('aria-label', want ? 'Pause the background video' : 'Play the background video'); };
       v.src = innerWidth < 760 ? v.dataset.srcM : v.dataset.src;
       v.muted = true;
-      const play = () => { const p = v.play(); p && p.catch(() => { want = false; setBtn(); }); };
+      const play = () => { const p = v.play(); p && p.catch(() => {}); };
       if (want) play();
       setBtn();
       vb && vb.addEventListener('click', () => { want = !want; want ? play() : v.pause(); setBtn(); });
-      new IntersectionObserver(es => es.forEach(e => { if (!want) return; e.isIntersecting ? play() : v.pause(); }), { threshold: .05 }).observe(hero);
+      /* it keeps playing while you scroll; only the button stops it */
+      D.addEventListener('visibilitychange', () => { if (!D.hidden && want && v.paused) play(); });
+      v.addEventListener('pause', () => { if (want && !D.hidden) setTimeout(() => { if (want && v.paused) play(); }, 300); });
     }
   }
 
@@ -65,13 +67,114 @@
   D.querySelectorAll('.c4 .rv').forEach(el => io.observe(el));
   if (!reduce) D.querySelectorAll('.c4 .rv [data-count]').forEach(el => el.textContent = 0);
 
+
+
+  /* ---------- branded plates: patches of sky pixels, some solid, some dithered, a few warm.
+     They sit mostly along the edges the screen leaves open. Every few seconds one or two patches change. ---------- */
+  const PX = ['rgba(255,255,255,.75)', '#C4E1F6', '#AED5F2', '#9CCBEE', '#FFE0C9', '#FFD2B3'], WARM = ['#FFC59C', '#FFB27E', '#FF6A13'];
+  const plates = [...D.querySelectorAll('.c5-plate:not(.paper) .pl, .c4-stage, .c6-anno .pl, .c6-slide .pl')];
+  const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  plates.forEach((pl, n) => {
+    const c = D.createElement('canvas'); c.className = 'pxbg'; c.setAttribute('aria-hidden', 'true'); pl.prepend(c);
+    const g = c.getContext('2d'); let W = 0, H = 0, cell = 10, patches = [], vis = false;
+    const make = () => {
+      const R = rng(1013 + n * 7919); patches = [];
+      const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), count = Math.round(cols * rows / 115);
+      for (let i = 0; i < count; i++) {
+        const w = 2 + Math.floor(R() * 12), h = 2 + Math.floor(R() * 6);
+        /* pull patches toward the left and top edges, where the screen leaves room */
+        const edge = R();
+        const x = edge < .45 ? Math.floor(R() * Math.max(1, cols * .14)) - 1 : Math.floor(R() * cols);
+        const y = edge >= .45 && edge < .8 ? Math.floor(R() * Math.max(1, rows * .16)) - 1 : Math.floor(R() * rows);
+        const warm = R() < .1;
+        patches.push({ x, y, w: warm ? 1 + Math.floor(R() * 2) : w, h: warm ? 1 + Math.floor(R() * 2) : h, kind: R() < .45 ? 'dither' : R() < .6 ? 'solid' : 'sparse', col: warm ? WARM[R() < .5 ? 0 : R() < .75 ? 1 : 2] : PX[Math.floor(R() * PX.length)] });
+      }
+    };
+    const draw = () => {
+      g.clearRect(0, 0, W, H);
+      const d = Math.max(2, Math.round(cell / 5));
+      patches.forEach(p => {
+        g.fillStyle = p.col; const x0 = p.x * cell, y0 = p.y * cell, pw = p.w * cell, ph = p.h * cell;
+        if (p.kind === 'solid') { g.fillRect(x0, y0, pw, ph); return; }
+        const step = p.kind === 'dither' ? 1 : 2;
+        for (let yy = 0; yy < ph; yy += d) for (let xx = 0; xx < pw; xx += d) { const ix = xx / d, iy = yy / d; if (step === 1 ? (ix + iy) % 2 === 0 : (ix % 2 === 0 && iy % 2 === 0)) g.fillRect(x0 + xx, y0 + yy, d, d); }
+      });
+    };
+    const size = () => { const dpr = Math.min(devicePixelRatio || 1, 2); W = pl.clientWidth; H = pl.clientHeight; if (!W || !H) return; c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); cell = W < 560 ? 8 : 10; make(); draw(); };
+    size(); if ('ResizeObserver' in window) new ResizeObserver(size).observe(pl);
+    if (!reduce) {
+      new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(pl);
+      const R = rng(77 + n);
+      setInterval(() => { if (!vis || !patches.length) return; for (let k = 0; k < 2; k++) { const p = patches[Math.floor(R() * patches.length)]; if (R() < .5) p.kind = p.kind === 'solid' ? 'dither' : p.kind === 'dither' ? 'sparse' : 'solid'; else { p.x += R() < .5 ? -1 : 1; } } draw(); }, 1900);
+    }
+  });
+
+  /* ---------- rebuilt components that play on a loop while on screen ---------- */
+  const loopWhileSeen = (el, run, still) => {
+    if (reduce) { still(); return; }
+    let on = false, gen = 0;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const go = async () => { const g = ++gen; while (on && g === gen) { await run(() => on && g === gen, wait); } };
+    new IntersectionObserver(es => es.forEach(e => { const was = on; on = e.isIntersecting; if (on && !was) go(); if (!on) gen++; }), { threshold: .35 }).observe(el);
+  };
+
+  /* the affiliations table: empty, then records arrive one by one */
+  D.querySelectorAll('[data-anim="table"]').forEach(t => {
+    const rows = [...t.querySelectorAll('.mt-r')], cnt = t.querySelector('[data-mt-count]');
+    const show = n => { rows.forEach((r, i) => r.classList.toggle('on', i < n)); t.classList.toggle('has', n > 0); cnt.textContent = n ? `1–${n} of ${n}` : '0–0 of 0'; };
+    loopWhileSeen(t, async (ok, wait) => {
+      show(0); await wait(1600); if (!ok()) return;
+      for (let i = 1; i <= rows.length; i++) { show(i); rows[i - 1].classList.add('new'); await wait(260); rows[i - 1].classList.remove('new'); await wait(560); if (!ok()) return; }
+      await wait(3200);
+    }, () => show(rows.length));
+  });
+
+  /* the address check: type with a letter missing, get the standard version, continue with it */
+  D.querySelectorAll('[data-anim="addr"]').forEach(m => {
+    const typed = m.querySelector('[data-typed]'), field = m.querySelector('.ma-f.w'), zip = m.querySelector('[data-zip]'), zf = zip.closest('.ma-f');
+    const go = m.querySelector('.ma-go span'), cont = m.querySelector('.ma-acts .pri');
+    const TXT = '1118 North Hospita Drive', FIX = '1118 North Hospital Drive';
+    const reset = () => { typed.textContent = ''; zip.textContent = '70510'; m.classList.remove('dlg', 'hl'); field.classList.remove('focus', 'done'); zf.classList.remove('done'); };
+    loopWhileSeen(m, async (ok, wait) => {
+      reset(); await wait(700); field.classList.add('focus');
+      for (let i = 1; i <= TXT.length; i++) { typed.textContent = TXT.slice(0, i); await wait(55 + (TXT[i - 1] === ' ' ? 60 : 0)); if (!ok()) return; }
+      await wait(600); field.classList.remove('focus');
+      go.classList.add('press'); await wait(180); go.classList.remove('press'); await wait(250);
+      m.classList.add('dlg'); await wait(700); m.classList.add('hl'); await wait(2200); if (!ok()) return;
+      cont.classList.add('press'); await wait(200); cont.classList.remove('press');
+      m.classList.remove('dlg', 'hl'); typed.textContent = FIX; zip.textContent = '70510-4077'; field.classList.add('done'); zf.classList.add('done');
+      await wait(3000);
+    }, () => { typed.textContent = TXT; m.classList.add('dlg', 'hl'); });
+  });
+
   /* ---------- side index ---------- */
   const links = [...D.querySelectorAll('.c4-toc a')], secs = links.map(a => D.querySelector(a.getAttribute('href')));
   const toc = D.querySelector('.c4-toc');
+  /* each line is as long as its section, inside a column at most ~60% of the screen */
+  const sizeToc = () => {
+    if (!toc) return;
+    const tops = secs.map(s => s ? s.getBoundingClientRect().top + scrollY : 0), end = (D.querySelector('.c4-flow') || D.body).getBoundingClientRect().bottom + scrollY;
+    const lens = tops.map((t, i) => Math.max(1, (i < tops.length - 1 ? tops[i + 1] : end) - t)), sum = lens.reduce((a, b) => a + b, 0);
+    const total = Math.min(innerHeight * .6, 560);
+    links.forEach((a, i) => a.parentElement.style.setProperty('--h', Math.max(22, Math.round(total * lens[i] / sum)) + 'px'));
+  };
+  sizeToc(); addEventListener('load', sizeToc); addEventListener('resize', sizeToc); setTimeout(sizeToc, 1500);
+  /* labels show when the index appears, then step back once you scroll on; hovering brings them back */
+  let shownAt = null;
   const spy = () => {
-    if (toc && hero) toc.classList.toggle('show', hero.getBoundingClientRect().bottom < 80);
+    if (toc && hero) {
+      const show = hero.getBoundingClientRect().bottom < 80;
+      toc.classList.toggle('show', show);
+      if (show && shownAt === null) shownAt = scrollY;
+      if (!show) shownAt = null;
+      toc.classList.toggle('quiet', show && shownAt !== null && scrollY - shownAt > 220);
+    }
     let k = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .4) k = i; });
-    links.forEach((a, i) => a.classList.toggle('on', i === k));
+    links.forEach((a, i) => { a.classList.toggle('on', i === k); a.classList.toggle('past', i < k); });
+    /* each line fills as far as its section has been read: half read, half filled */
+    const mark = innerHeight * .4, end = (D.querySelector('.c4-flow') || D.body).getBoundingClientRect().bottom;
+    secs.forEach((sc, i) => { if (!sc || !links[i]) return; const t = sc.getBoundingClientRect().top, b = secs[i + 1] ? secs[i + 1].getBoundingClientRect().top : end;
+      links[i].style.setProperty('--p', Math.min(1, Math.max(0, (mark - t) / Math.max(1, b - t))).toFixed(3)); });
   };
 
   /* ---------- the sentence that lights up as you read ---------- */
@@ -184,3 +287,10 @@
     ], [3400, 6200, 4300, 9000]);
   });
 })();
+
+/* before / after slider */
+document.querySelectorAll('[data-slide]').forEach(el => {
+  const r = el.querySelector('input'); if (!r) return;
+  const set = () => el.style.setProperty('--x', r.value + '%');
+  r.addEventListener('input', set); set();
+});

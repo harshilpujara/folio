@@ -403,47 +403,19 @@
     };
   }
 
-  /* ---------- product films: brand pixels. A small pixel asterisk sits in the film's corner and re-forms on every cut,
-     and a few stepped orange pixels spark at the edges as the shot changes. Hints, never noise. ---------- */
-  const pxFilms = [...D.querySelectorAll('.work .pv')].map((pv, n) => {
-    const c = D.createElement('canvas'); c.className = 'pvpx'; c.setAttribute('aria-hidden', 'true'); pv.appendChild(c);
-    const f = { pv, c, g: c.getContext('2d'), W: 0, H: 0, t0: -1e9, vis: false, dirty: true, R: rnd(31 + n * 977), mk: [], sp: [] };
-    const size = () => { const dpr = Math.min(devicePixelRatio || 1, 2); f.W = pv.clientWidth; f.H = pv.clientHeight; c.width = Math.round(f.W * dpr); c.height = Math.round(f.H * dpr); f.g.setTransform(dpr, 0, 0, dpr, 0, 0); f.dirty = true; };
-    size(); if ('ResizeObserver' in window) new ResizeObserver(size).observe(pv);
-    new IntersectionObserver(es => es.forEach(e => { f.vis = e.isIntersecting; f.dirty = true; })).observe(pv);
-    return f;
+  /* ---------- product slots: real footage. The video plays all the time and only stops when the visitor
+     presses its pause button. Phones get the lighter file. Reduced motion starts it paused, with play one tap away. ---------- */
+  D.querySelectorAll('.work .pv video.pvm, .cs-im video.pvm').forEach(v => {
+    const btn = v.closest('.pvw') && v.closest('.pvw').querySelector('.pvb');
+    let want = !reduce;
+    v.muted = true; v.src = innerWidth < 760 && v.dataset.srcM ? v.dataset.srcM : v.dataset.src; v.preload = 'auto';
+    const set = () => { if (!btn) return; btn.classList.toggle('paused', !want); btn.setAttribute('aria-label', want ? 'Pause the video' : 'Play the video'); };
+    const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    if (want) play(); set();
+    btn && btn.addEventListener('click', () => { want = !want; want ? play() : v.pause(); set(); });
+    D.addEventListener('visibilitychange', () => { if (!D.hidden && want && v.paused) play(); });
+    v.addEventListener('pause', () => { if (want && !D.hidden) setTimeout(() => { if (want && v.paused) play(); }, 300); });
   });
-  /* stepped clusters, like the pixel corners on the site's cut-outs */
-  const STEPS = [[0, 0], [1, 0], [0, 1], [2, 0], [0, 2], [1, 1], [3, 0], [0, 3], [2, 1], [1, 2]];
-  const pxCut = f => {
-    const R = f.R; f.t0 = performance.now();
-    f.mk = []; MARK.forEach((r, y) => r.forEach((v, x) => { if (v >= 3) f.mk.push({ x, y, v, ox: (R() - .5) * 10, oy: (R() - .5) * 10, d: R() * .35 }); }));
-    /* two of the three free corners get a short burst; the top-left belongs to the mark */
-    const corners = [[1, 0], [0, 1], [1, 1]].sort(() => R() - .5).slice(0, 2);
-    f.sp = [];
-    corners.forEach(([cx, cy], ci) => { const k = 5 + Math.floor(R() * 4); STEPS.slice(0, k).forEach(([sx, sy], i) => f.sp.push({ cx, cy, sx, sy, d: ci * .12 + i * .035 + R() * .05, pe: R() < .3 })); });
-    f.dirty = true;
-  };
-  const pxDraw = (f, now) => {
-    const { g, W, H } = f, small = W < 560, u = small ? 4 : 5, U = small ? 9 : 12, pad = small ? 16 : 22, t = (now - f.t0) / 1000;
-    g.clearRect(0, 0, W, H);
-    /* the mark */
-    if (!f.mk.length) MARK.forEach((r, y) => r.forEach((v, x) => { if (v >= 3) f.mk.push({ x, y, v, ox: 0, oy: 0, d: 0 }); }));
-    f.mk.forEach(m => { const e = reduce ? 1 : eo((t - m.d) / .7); g.globalAlpha = Math.min(1, .25 + e); g.fillStyle = m.v >= 4 ? OR : PE; g.fillRect(Math.round(pad + (m.x + m.ox * (1 - e)) * u), Math.round(pad + (m.y + m.oy * (1 - e)) * u), u, u); });
-    /* the sparks: in, a beat, out */
-    f.sp.forEach(p => {
-      const lt = t - p.d; if (lt <= 0) return;
-      const a = lt < .12 ? lt / .12 : lt < .55 ? 1 : 1 - (lt - .55) / .45; if (a <= 0) return;
-      const x = p.cx ? W - pad - (p.sx + 1) * U : pad + p.sx * U, y = p.cy ? H - pad - (p.sy + 1) * U : pad + p.sy * U;
-      g.globalAlpha = a; g.fillStyle = p.pe ? PE : OR; g.fillRect(x, y, U - 2, U - 2);
-    });
-    g.globalAlpha = 1;
-  };
-  if (pxFilms.length) {
-    pxFilms.forEach(f => pxCut(f));
-    onFrame(() => { const now = performance.now(); pxFilms.forEach(f => { if (!f.vis || !f.W) return; if (f.dirty || now - f.t0 < 1600) { pxDraw(f, now); f.dirty = false; } }); });
-    if (window.__warp) { const w0 = window.__warp; window.__warp = (pv, out, inn) => { w0(pv, out, inn); const f = pxFilms.find(x => x.pv === pv); if (f) pxCut(f); }; }
-  }
 
   /* ---------- page transition: a pixel wipe between pages ---------- */
   const pt = D.createElement('canvas'); pt.className = 'pt'; pt.setAttribute('aria-hidden', 'true'); D.body.append(pt);
@@ -594,30 +566,35 @@
   const tileBanks = () => banks.forEach(b => { const tw = b.offsetHeight * +b.dataset.ar; if (tw > 0) { b.style.setProperty('--tw', tw.toFixed(2) + 'px'); b.style.animationDuration = Math.max(20, tw / 20).toFixed(1) + 's'; } });
   tileBanks(); addEventListener('resize', tileBanks); addEventListener('load', tileBanks);
 
-  /* ---------- the cursor: a small orange dot with a soft trail. Fine pointers only ---------- */
+  /* ---------- the cursor: a small orange dot that glides a beat behind the pointer, with one soft continuous trail.
+     The dot eases toward the pointer (time constant ~110ms); the trail is painted opaque on a canvas that is itself
+     translucent and fades a little each frame, so overlapping strokes never show as beads. Fine pointers only ---------- */
   if (fine && !reduce) {
     H.classList.add('dotcur');
     const dot = D.createElement('div'); dot.className = 'cdot'; dot.setAttribute('aria-hidden', 'true');
     const tc = D.createElement('canvas'); tc.className = 'ctrail'; tc.setAttribute('aria-hidden', 'true');
     D.body.append(tc, dot);
-    const tg = tc.getContext('2d'); let dpr = 1, W = 0, Hh = 0, x = -100, y = -100, seen = false, pts = [], busy = false;
-    const sz = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; Hh = innerHeight; tc.width = W * dpr; tc.height = Hh * dpr; tg.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const tg = tc.getContext('2d'); let W = 0, Hh = 0, tx = -100, ty = -100, x = -100, y = -100, seen = false, busy = false, last = 0, ink = 0;
+    const sz = () => { const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; Hh = innerHeight; tc.width = W * dpr; tc.height = Hh * dpr; tg.setTransform(dpr, 0, 0, dpr, 0, 0); tg.lineCap = tg.lineJoin = 'round'; };
     sz(); addEventListener('resize', sz);
-    const LIFE = 320;
-    const draw = () => {
-      const now = performance.now(); pts = pts.filter(p => now - p.t < LIFE); tg.clearRect(0, 0, W, Hh);
-      for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1], b = pts[i], k = 1 - (now - b.t) / LIFE;
-        tg.strokeStyle = `rgba(255,106,19,${(k * .32).toFixed(3)})`; tg.lineWidth = 1 + k * 4; tg.lineCap = 'round';
-        tg.beginPath(); tg.moveTo(a.x, a.y); tg.lineTo(b.x, b.y); tg.stroke();
-      }
-      if (pts.length) requestAnimationFrame(draw); else busy = false;
+    const TAU = 110;
+    const step = now => {
+      const dt = Math.min(64, now - (last || now)); last = now;
+      const k = 1 - Math.exp(-dt / TAU), px = x, py = y;
+      x += (tx - x) * k; y += (ty - y) * k;
+      dot.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      /* fade what is there, then lay the newest stretch of trail on top */
+      tg.globalCompositeOperation = 'destination-out'; tg.fillStyle = `rgba(0,0,0,${Math.min(1, dt / 190).toFixed(3)})`; tg.fillRect(0, 0, W, Hh);
+      tg.globalCompositeOperation = 'source-over';
+      const mv = Math.hypot(x - px, y - py);
+      if (mv > .1) { tg.strokeStyle = '#FF6A13'; tg.lineWidth = 3.5; tg.beginPath(); tg.moveTo(px, py); tg.lineTo(x, y); tg.stroke(); ink = now; }
+      if (Math.hypot(tx - x, ty - y) > .2 || now - ink < 900) requestAnimationFrame(step); else { busy = false; last = 0; tg.clearRect(0, 0, W, Hh); }
     };
     addEventListener('pointermove', e => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      x = e.clientX; y = e.clientY; dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      if (!seen) { seen = true; dot.classList.add('on'); }
-      pts.push({ x, y, t: performance.now() }); if (!busy) { busy = true; requestAnimationFrame(draw); }
+      tx = e.clientX; ty = e.clientY;
+      if (!seen) { seen = true; x = tx; y = ty; dot.classList.add('on'); }
+      if (!busy) { busy = true; requestAnimationFrame(step); }
       const t = e.target, hot = t && t.closest && t.closest('a, button, [role="tab"], label, summary, .puff, .hflip, [data-open], .ptile');
       dot.classList.toggle('hot', !!hot);
     }, { passive: true });
